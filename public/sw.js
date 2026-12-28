@@ -3,8 +3,8 @@ self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==POZE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
   const q=e.request,u=new URL(q.url);if(q.method!=="GET"||u.pathname.startsWith("/api/"))return;
-  const page=q.mode==="navigate",key=page?"/":q,store=u.hostname.endsWith("wikimedia.org")?POZE:C;
-  if(!page&&u.origin!==location.origin){
+  const page=q.mode==="navigate",key=page?"/":q,poza=u.pathname.startsWith("/poze/"),store=poza?POZE:C;
+  if(!page&&(poza||u.origin!==location.origin)){
     // poze si fonturi: intai copia de pe telefon
     e.respondWith(caches.match(key).then(old=>old||fetch(q).then(r=>{if(r.ok){const x=r.clone();e.waitUntil(caches.open(store).then(c=>c.put(key,x)))}return r})));return;
   }

@@ -218,51 +218,51 @@ const R=[
 ["mamaliga","Mămăligă cu brânză și ou","bs",20,"malai:70 g;feta:80 g;oua:1 buc;iaurt:2 linguri","sare",["Fierbe mălaiul în 300 ml apă cu sare, 15 minute, amestecând.","Fierbe oul cum îți place.","Servește cu brânză și iaurt."]],
 ["cartofcopt","Cartof copt cu iaurt și ton","s",60,"cartofi:2 mari;ton:1 conservă;iaurt:3 linguri;ceapa:câteva inele;salata:câteva frunze","sare, piper, mărar",["Înțeapă cartofii și coace-i întregi 50–55 de minute, la 200 °C.","Amestecă tonul scurs cu iaurtul și mărarul.","Taie cartofii, umple-i și servește cu salată."]]
 ].map(([id,name,slots,min,ing,pantry,steps])=>({id,name,slots,min,pantry,steps,ing:ing.split(";").map(x=>x.split(":"))}));
-// poze de pe Wikimedia Commons: [dosar, fisier, autor, licenta]
+// poze de pe Wikimedia Commons, descarcate la publicare de scripts/poze.mjs: [fisier, autor, licenta]
 const PH={
-omleta:["b/b1", "FoodOmelete.jpg", "Renee Comet", "Domeniu public"],
-ochiuri:["5/5b", "Avocado_toast_at_Voyager_Espresso_%2833134505776%29.jpg", "Bex Walton", "CC BY 2.0"],
-quesadilla:["2/2e", "Cheese_quesadilla.jpg", "Corn cheese", "CC0"],
-terci:["6/67", "Oatmeal_%281%29.jpg", "Renee Comet", "Domeniu public"],
-overnight:["8/8c", "Child_Care_Recipes_%28Team_Nutiriton%29_%2820230123-FNS-UNK-018%29.jpg", "USDAgov", "Domeniu public"],
-iaurtb:["9/94", "Granola%2C_yogurt%2C_fruit._%2816696981528%29.jpg", "Arnold Gatilao", "CC BY 2.0"],
-quarkb:["7/7b", "Skimmed_milk_quark_on_spoon.jpg", "SKopp", "CC BY-SA 4.0"],
-shakshuka:["1/18", "Shakshuka_by_Calliopejen1.jpg", "Calliopejen1", "CC BY-SA 3.0"],
-puiorez:["9/95", "Chicken_And_Broccoli_%40_Bamboo_Asian_Cuisine.jpg", "Discover Lehigh Valley, PA", "CC BY 2.0"],
-cuscuston:["0/0c", "Moroccan_cuscus%2C_from_Casablanca%2C_September_2018.jpg", "Lmmima", "CC BY-SA 4.0"],
-wrapp:["f/f8", "Smoked_chicken_and_avocado_wrap.jpg", "Takeaway", "CC BY-SA 3.0"],
-pastepui:["3/3e", "Crispy_Chicken_%26_Creamy_Greens_Penne.jpg", "Sannidhishetty", "CC BY-SA 4.0"],
-grecsalata:["f/f2", "Greece_Food_Horiatiki.JPG", "Jpatokal", "CC BY-SA 4.0"],
-linte:["6/61", "EgFoodLentilSoup.jpg", "Roland Unger", "CC BY-SA 3.0"],
-cartofipui:["3/3a", "Liat_Portal_for_Foodie_Disorder_-_Oven_baked_chicken_with_potatoes%2C_onions%2C_garlic%2C_and_rice.jpg", "HaJunkiyada", "CC BY-SA 4.0"],
-chili:["5/50", "Bowl_of_chili.jpg", "Carstor", "CC BY-SA 2.5"],
-butter:["4/41", "Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg", "Yuvraj Singh 97", "CC BY-SA 4.0"],
-aripi:["5/51", "Buffalo_wings-01.jpg", "Clotee Pridgen Allochuku", "CC BY 2.0"],
-steaks:["d/dd", "Liat_Portal_for_Foodie_Disorder_-_Homemade_Steak_Late_Lunch.jpg", "HaJunkiyada", "CC BY-SA 4.0"],
-ratas:["0/05", "Duck_breast_and_mashed_potatoes_with_an_orange_and_honey_sauce_-_Massachusetts.jpg", "Daderot", "CC0"],
-burger:["0/0b", "RedDot_Burger.jpg", "Hongreddotbrewhouse", "CC BY-SA 3.0"],
-somons:["3/38", "Liat_Portal_for_Foodie_Disorder_-_Oven-baked_teriyaki_salmon_with_vegetables.jpg", "HaJunkiyada", "CC BY-SA 4.0"],
-dovlecelv:["f/f1", "Rijst_met_courgette%2C_tomaten_en_gehakt_2025.jpg", "JopkeB", "CC BY-SA 4.0"],
-ciupercio:["7/77", "Frittata02.jpg", "Fir0002", "GFDL 1.2"],
-clatite:["a/aa", "Oatmeal_pancake_with_fruit.jpg", "Drhnn", "CC BY 4.0"],
-friganele:["4/42", "FrenchToast.JPG", "Jonathunder", "CC BY-SA 3.0"],
-jumari:["2/20", "Scrambed_eggs.jpg", "Takeaway", "CC BY-SA 3.0"],
-smoothie:["0/0c", "Kiwi_Smoothie.jpg", "rawpixel.com", "CC0"],
-caprese:["b/b1", "Caprese-1_%28tigher_crop%29.jpg", "Rainer Zenz", "CC BY-SA 3.0"],
-caesar:["2/23", "Caesar_salad_%282%29.jpg", "Geoff Peters", "CC BY 2.0"],
-supapui:["b/b3", "Chicken_Noodle_Soup.jpg", "Hoyabird8", "CC BY-SA 3.0"],
-minestrone:["f/fe", "Minestrone_soup_%285%29.jpg", "Daniel Ziegener", "CC BY-SA 2.0"],
-chana:["8/8e", "Chana_masala.jpg", "Simon Law", "CC BY-SA 2.0"],
-gulas:["5/5c", "Gulyas080.jpg", "Lily15", "CC BY-SA 3.0"],
-bolognese:["4/4d", "Tagliatelle_al_rag%C3%B9_%28image_modified%29.jpg", "Ivan Vighetto", "CC BY-SA 3.0"],
-ardei:["2/20", "Quinoa_stuffed_peppers.jpg", "Mark Bonica", "CC BY 2.0"],
-fajita:["e/e2", "Chicken_fajita_platter%2C_Lone_Star_Texas_Grill%2C_Windsor%2C_Ontario%2C_2025-06-14_03.jpg", "Crisco 1492", "CC BY-SA 4.0"],
-souvlaki:["c/cd", "%CE%95%CE%BB%CE%BB%CE%B7%CE%BD%CE%B9%CE%BA%CF%8C_%CE%A3%CE%BF%CF%85%CE%B2%CE%BB%CE%AC%CE%BA%CE%B9_-_panoramio.jpg", "EntaXoyas", "CC BY-SA 3.0"],
-musaca:["a/a8", "MussakasMeMelitsanesKePatates01.JPG", "Robert Kindermann", "CC BY-SA 2.5"],
-mamaliga:["a/a8", "MamaligaBranza.JPG", "Igor.skokan", "Domeniu public"],
-cartofcopt:["9/93", "BakedPotatoWithButter.jpg", "Renee Comet", "Domeniu public"]
+omleta:["FoodOmelete.jpg", "Renee Comet", "Domeniu public"],
+ochiuri:["Avocado_toast_at_Voyager_Espresso_%2833134505776%29.jpg", "Bex Walton", "CC BY 2.0"],
+quesadilla:["Cheese_quesadilla.jpg", "Corn cheese", "CC0"],
+terci:["Oatmeal_%281%29.jpg", "Renee Comet", "Domeniu public"],
+overnight:["Child_Care_Recipes_%28Team_Nutiriton%29_%2820230123-FNS-UNK-018%29.jpg", "USDAgov", "Domeniu public"],
+iaurtb:["Granola%2C_yogurt%2C_fruit._%2816696981528%29.jpg", "Arnold Gatilao", "CC BY 2.0"],
+quarkb:["Skimmed_milk_quark_on_spoon.jpg", "SKopp", "CC BY-SA 4.0"],
+shakshuka:["Shakshuka_by_Calliopejen1.jpg", "Calliopejen1", "CC BY-SA 3.0"],
+puiorez:["Chicken_And_Broccoli_%40_Bamboo_Asian_Cuisine.jpg", "Discover Lehigh Valley, PA", "CC BY 2.0"],
+cuscuston:["Moroccan_cuscus%2C_from_Casablanca%2C_September_2018.jpg", "Lmmima", "CC BY-SA 4.0"],
+wrapp:["Smoked_chicken_and_avocado_wrap.jpg", "Takeaway", "CC BY-SA 3.0"],
+pastepui:["Crispy_Chicken_%26_Creamy_Greens_Penne.jpg", "Sannidhishetty", "CC BY-SA 4.0"],
+grecsalata:["Greece_Food_Horiatiki.JPG", "Jpatokal", "CC BY-SA 4.0"],
+linte:["EgFoodLentilSoup.jpg", "Roland Unger", "CC BY-SA 3.0"],
+cartofipui:["Liat_Portal_for_Foodie_Disorder_-_Oven_baked_chicken_with_potatoes%2C_onions%2C_garlic%2C_and_rice.jpg", "HaJunkiyada", "CC BY-SA 4.0"],
+chili:["Bowl_of_chili.jpg", "Carstor", "CC BY-SA 2.5"],
+butter:["Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg", "Yuvraj Singh 97", "CC BY-SA 4.0"],
+aripi:["Buffalo_wings-01.jpg", "Clotee Pridgen Allochuku", "CC BY 2.0"],
+steaks:["Liat_Portal_for_Foodie_Disorder_-_Homemade_Steak_Late_Lunch.jpg", "HaJunkiyada", "CC BY-SA 4.0"],
+ratas:["Duck_breast_and_mashed_potatoes_with_an_orange_and_honey_sauce_-_Massachusetts.jpg", "Daderot", "CC0"],
+burger:["RedDot_Burger.jpg", "Hongreddotbrewhouse", "CC BY-SA 3.0"],
+somons:["Liat_Portal_for_Foodie_Disorder_-_Oven-baked_teriyaki_salmon_with_vegetables.jpg", "HaJunkiyada", "CC BY-SA 4.0"],
+dovlecelv:["Rijst_met_courgette%2C_tomaten_en_gehakt_2025.jpg", "JopkeB", "CC BY-SA 4.0"],
+ciupercio:["Frittata02.jpg", "Fir0002", "GFDL 1.2"],
+clatite:["Oatmeal_pancake_with_fruit.jpg", "Drhnn", "CC BY 4.0"],
+friganele:["FrenchToast.JPG", "Jonathunder", "CC BY-SA 3.0"],
+jumari:["Scrambed_eggs.jpg", "Takeaway", "CC BY-SA 3.0"],
+smoothie:["Kiwi_Smoothie.jpg", "rawpixel.com", "CC0"],
+caprese:["Caprese-1_%28tigher_crop%29.jpg", "Rainer Zenz", "CC BY-SA 3.0"],
+caesar:["Caesar_salad_%282%29.jpg", "Geoff Peters", "CC BY 2.0"],
+supapui:["Chicken_Noodle_Soup.jpg", "Hoyabird8", "CC BY-SA 3.0"],
+minestrone:["Minestrone_soup_%285%29.jpg", "Daniel Ziegener", "CC BY-SA 2.0"],
+chana:["Chana_masala.jpg", "Simon Law", "CC BY-SA 2.0"],
+gulas:["Gulyas080.jpg", "Lily15", "CC BY-SA 3.0"],
+bolognese:["Tagliatelle_al_rag%C3%B9_%28image_modified%29.jpg", "Ivan Vighetto", "CC BY-SA 3.0"],
+ardei:["Quinoa_stuffed_peppers.jpg", "Mark Bonica", "CC BY 2.0"],
+fajita:["Chicken_fajita_platter%2C_Lone_Star_Texas_Grill%2C_Windsor%2C_Ontario%2C_2025-06-14_03.jpg", "Crisco 1492", "CC BY-SA 4.0"],
+souvlaki:["%CE%95%CE%BB%CE%BB%CE%B7%CE%BD%CE%B9%CE%BA%CF%8C_%CE%A3%CE%BF%CF%85%CE%B2%CE%BB%CE%AC%CE%BA%CE%B9_-_panoramio.jpg", "EntaXoyas", "CC BY-SA 3.0"],
+musaca:["MussakasMeMelitsanesKePatates01.JPG", "Robert Kindermann", "CC BY-SA 2.5"],
+mamaliga:["MamaligaBranza.JPG", "Igor.skokan", "Domeniu public"],
+cartofcopt:["BakedPotatoWithButter.jpg", "Renee Comet", "Domeniu public"]
 };
-R.forEach(r=>{const p=PH[r.id];if(p)Object.assign(r,{img:`https://thumb.wikimedia.org/wikipedia/commons/thumb/${p[0]}/${p[1]}/500px-${p[1]}`,src:"https://commons.wikimedia.org/wiki/File:"+p[1],by:p[2],lic:p[3]})});
+R.forEach(r=>{const p=PH[r.id];if(p)Object.assign(r,{img:`poze/${r.id}.jpg`,src:"https://commons.wikimedia.org/wiki/File:"+p[0],by:p[1],lic:p[2]})});
 const RM=Object.fromEntries(R.map(r=>[r.id,r]));
 const SL=[["b","Mic dejun"],["c","Caserolă"],["s","Cină"]],DAYS=["Luni","Marți","Miercuri","Joi","Vineri","Sâmbătă","Duminică"],MON=["ian","feb","mar","apr","mai","iun","iul","aug","sep","oct","nov","dec"];
 const TABS=["alege","lista","acasa","retete","mese"];
@@ -327,12 +327,12 @@ function status(){
 }
 
 // ---------- bon si retete cu AI ----------
-const ERR={cod:"Leagă întâi telefonul cu codul tău, din Sincronizare.",limita:"Ai ajuns la limita de 25 de cereri pe zi. Încearcă mâine.",net:"Nu am internet acum. Încearcă din nou când ai semnal.",ai:"Nu a mers de data asta. Încearcă din nou peste un minut."};
+const ERR={cod:"Leagă întâi telefonul cu codul tău, din Sincronizare.",bonuri:"Ai citit deja 10 bonuri azi. Încearcă mâine sau adaugă produsele de mână.",limita:"Ai folosit cele 30 de seturi de idei din luna asta. Rețetele din listă merg în continuare.",net:"Nu am internet acum. Încearcă din nou când ai semnal.",ai:"Nu a mers de data asta. Încearcă din nou peste un minut."};
 async function ai(body){
   if(!code)throw"cod";let r;
   const x=new AbortController(),k=setTimeout(()=>x.abort(),58000);
   try{r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,cod:code}),signal:x.signal})}catch{throw navigator.onLine?"ai":"net"}finally{clearTimeout(k)}
-  if(!r.ok){const e=await r.json().catch(()=>({}));throw r.status===401?"cod":e.eroare==="limita"?"limita":"ai"}
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw r.status===401?"cod":e.eroare==="limita"?(body.tip==="bon"?"bonuri":"limita"):"ai"}
   return r.json();
 }
 const show=(id,e)=>{$(id).textContent=e?ERR[e]||ERR.ai:"";$(id).hidden=!e;if(e==="cod")A.sync()};
@@ -423,14 +423,14 @@ function drawHome(){
 }
 function drawSug(){const q=norm($("own4").value);$("sug").innerHTML=q.length<2?"":Object.values(P).filter(p=>!owned(p.id)&&norm(p.name+" "+p.de).includes(q)).slice(0,6).map(p=>`<button class="chip" data-a="addhome" data-v="${p.id}">${p.e} ${esc(p.name)}</button>`).join("")}
 const EM=r=>prod((r.ing.find(([i])=>P[i])||["" ])[0]).e;
-const pic=r=>r.img?`<span class="ph"><img src="${r.img}" alt="" loading="lazy" crossorigin="anonymous" data-e="${EM(r)}"></span>`:`<span class="ph" aria-hidden="true">${EM(r)}</span>`;
+const pic=r=>r.img?`<span class="ph"><img src="${r.img}" alt="" loading="lazy" data-e="${EM(r)}"></span>`:`<span class="ph" aria-hidden="true">${EM(r)}</span>`;
 document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"&&t.dataset.e)t.replaceWith(t.dataset.e)},true);
 const FIL=[["toate","Toate"],["tine","Pentru tine"],["am","Am tot"],["b","Mic dejun"],["c","Caserolă"],["s","Cină"],["fav","Favorite"]];
 function card(r){const all=r.ing.every(([i])=>owned(i)),m=r.ing.filter(([i])=>!owned(i)).length,any=r.ing.some(([i])=>owned(i)),f=!!S.fav[r.id],i=esc(r.id);
   return`<div class="rc"><button data-a="open" data-v="${i}" data-k="r-${i}">${pic(r)}<span class="tx"><b>${esc(r.name)}</b><small>${r.min} min, ${SL.filter(x=>r.slots.includes(x[0])).map(x=>x[1].toLowerCase()).join(" sau ")}</small></span></button>${all?'<span class="bd">Ai tot</span>':any?`<span class="bd x">${m===1?"lipsește 1":"lipsesc "+m}</span>`:""}<button class="fav" data-a="fav" data-v="${i}" data-k="f-${i}" aria-pressed="${f}" aria-label="Favorită: ${esc(r.name)}"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg></button></div>`}
 function drawRecs(){
   const n=new Set([...Object.keys(S.home),...Object.keys(S.picks).filter(owned)]).size,q=norm($("rq").value);
-  $("gent").textContent=n?"Inventez rețete din cele "+n+" produse de la Acasă. Durează cam jumătate de minut.":"Pune întâi la Acasă ce ai cumpărat, din bon sau de mână.";
+  $("gent").textContent=n?"Inventez rețete din cele "+n+" produse de la Acasă. Durează câteva secunde.":"Pune întâi la Acasă ce ai cumpărat, din bon sau de mână.";
   $("rf").innerHTML=FIL.map(([v,t])=>`<button class="chip" data-a="filt" data-v="${v}" data-k="t-${v}" aria-pressed="${filt===v}">${t}</button>`).join("");
   const T={toate:()=>1,tine:r=>r.id.startsWith("ai-"),am:r=>r.ing.every(([i])=>owned(i)),fav:r=>S.fav[r.id]},t=T[filt]||(r=>r.slots.includes(filt));
   const L=[...S.ai,...R].filter(t).filter(r=>!q||norm(r.name+" "+r.ing.map(([i])=>prod(i).name).join(" ")).includes(q));

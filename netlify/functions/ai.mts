@@ -7,11 +7,11 @@ const CHEIE_PUBLICA = "sb_publishable_vgEAIDYYpABLpW9l1HAXng_z3ruvMdM";
 
 const raspuns = (body: unknown, status = 200) => Response.json(body, { status });
 
-async function verifica(cod: string) {
+async function verifica(cod: string, tip: string) {
   const r = await fetch(API, {
     method: "POST",
     headers: { apikey: CHEIE_PUBLICA, "Content-Type": "application/json" },
-    body: JSON.stringify({ p_cod: cod }),
+    body: JSON.stringify({ p_cod: cod, p_tip: tip }),
   });
   if (!r.ok) throw new Error("supabase " + r.status);
   return (await r.json()) as { ok: boolean; motiv?: string };
@@ -28,7 +28,7 @@ export default async (req: Request) => {
   } else if (b.tip !== "retete" || typeof b.produse !== "string" || !b.produse.trim()) return raspuns({ eroare: "cerere" }, 400);
 
   try {
-    const v = await verifica(b.cod.slice(0, 60));
+    const v = await verifica(b.cod.slice(0, 60), b.tip);
     if (!v.ok) return raspuns({ eroare: v.motiv }, v.motiv === "limita" ? 429 : 401);
 
     const client = new Anthropic({ timeout: 50_000, maxRetries: 0 });

@@ -1,5 +1,6 @@
 [build]
   publish = "public"
+  command = "node scripts/poze.mjs"
 
 [[headers]]
   for = "/sw.js"

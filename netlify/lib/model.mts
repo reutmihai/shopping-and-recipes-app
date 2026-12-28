@@ -104,14 +104,13 @@ Produse pe care le am acasă (id|nume):
 ${produse}
 
 Reguli:
-- Folosește produsele de mai sus. Cel mult un ingredient care nu e în listă, doar dacă ajută mult.
+- Folosește produsele de mai sus. Cel mult un ingredient care nu e în listă, doar dacă ajută mult. Condimentele, uleiul și oțetul se scriu doar la dulap, nu la ingrediente.
 - Mâncare sănătoasă, cu multe proteine și legume, normală și gustoasă: feluri cunoscute, pe care le-ar găti și un om acasă. Nu pune dulce și sărat împreună la întâmplare, de exemplu ou fiert cu banană.
 - Nu e nevoie să folosești toate produsele. Dacă lista e săracă, mai bine o rețetă simplă și bună.
 - Pașii folosesc doar ingredientele din rețetă, iar timpul total include coacerea.
 - Cartofii se fac la cuptor. Fără prăjit în ulei; pentru rumenit se folosește o tigaie de fontă.
 - 3 până la 6 pași scurți, cu timpi și temperaturi. Carnea de pui și cea tocată trebuie făcute complet la mijloc.
-- Pentru caserolă, spune să fie răcită repede și ținută la frigider.
-- Scrie în română simplă și corectă, cu diacritice. Numele rețetei e scurt și spune exact ce e în farfurie.${evita ? `\n- Nu repeta: ${evita}` : ""}`;
+${masa === "c" ? "- La final spune să fie răcită repede și ținută la frigider.\n" : ""}- Scrie în română simplă și corectă, cu diacritice. Numele rețetei e scurt și spune exact ce e în farfurie.${evita ? `\n- Nu repeta: ${evita}` : ""}`;
   const m = await new GoogleGenAI({}).models.generateContent({
     model: MODEL_RETETE,
     contents: cerere,
