@@ -35,7 +35,7 @@ export default async (req: Request) => {
     if (b.tip === "bon") return raspuns({ produse: await bon(client, imagini, text(b.catalog, 9000)) });
 
     const cate = b.perioada === "saptamana" ? 3 : 2;
-    const parti = await Promise.allSettled(["b", "c", "s"].map((m) => retete(client, m, cate, text(b.produse, 6000), text(b.evita, 1500))));
+    const parti = await Promise.allSettled(["b", "c", "s"].map((m) => retete(m, cate, text(b.produse, 6000), text(b.evita, 1500))));
     const lista = parti.flatMap((p) => (p.status === "fulfilled" ? p.value : []));
     parti.forEach((p) => p.status === "rejected" && console.error("retete", String(p.reason).slice(0, 300)));
     if (!lista.length) return raspuns({ eroare: "ai" }, 502);

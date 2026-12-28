@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { GoogleGenAI } from "@google/genai";
 
-const MODEL = "claude-haiku-5-5"; // cel mai ieftin model cu vedere din AI Gateway
+const MODEL = "claude-haiku-5-5"; // citeste bonul; cel mai ieftin model cu vedere din AI Gateway
+const MODEL_RETETE = "gemini-3.8-flash"; // retete mai bune, tot la cost mic
 
 export type Imagine = { mime: string; data: string };
 export const text = (v: unknown, max: number) => String(v ?? "").slice(0, max);
@@ -64,8 +66,8 @@ const MESE: Record<string, string> = {
   s: "cină caldă",
 };
 
-export async function retete(client: Anthropic, masa: string, cate: number, produse: string, evita: string) {
-  const out = await cere(client, "retete", {
+export async function retete(masa: string, cate: number, produse: string, evita: string) {
+  const schema = {
     type: "object",
     properties: {
       retete: {
@@ -95,18 +97,28 @@ export async function retete(client: Anthropic, masa: string, cate: number, prod
       },
     },
     required: ["retete"],
-  }, `Propune exact ${cate} rețete diferite între ele pentru: ${MESE[masa]}. O porție fiecare.
+  };
+  const cerere = `Propune exact ${cate} rețete diferite între ele pentru: ${MESE[masa]}. O porție fiecare.
 
 Produse pe care le am acasă (id|nume):
 ${produse}
 
 Reguli:
 - Folosește produsele de mai sus. Cel mult un ingredient care nu e în listă, doar dacă ajută mult.
-- Mâncare sănătoasă, cu multe proteine și legume, normală și gustoasă. Fără combinații ciudate.
+- Mâncare sănătoasă, cu multe proteine și legume, normală și gustoasă: feluri cunoscute, pe care le-ar găti și un om acasă. Nu pune dulce și sărat împreună la întâmplare, de exemplu ou fiert cu banană.
+- Nu e nevoie să folosești toate produsele. Dacă lista e săracă, mai bine o rețetă simplă și bună.
+- Pașii folosesc doar ingredientele din rețetă, iar timpul total include coacerea.
 - Cartofii se fac la cuptor. Fără prăjit în ulei; pentru rumenit se folosește o tigaie de fontă.
 - 3 până la 6 pași scurți, cu timpi și temperaturi. Carnea de pui și cea tocată trebuie făcute complet la mijloc.
 - Pentru caserolă, spune să fie răcită repede și ținută la frigider.
-- Scrie în română corectă, cu diacritice.${evita ? `\n- Nu repeta: ${evita}` : ""}`, 1100 * cate);
+- Scrie în română simplă și corectă, cu diacritice. Numele rețetei e scurt și spune exact ce e în farfurie.${evita ? `\n- Nu repeta: ${evita}` : ""}`;
+  const m = await new GoogleGenAI({}).models.generateContent({
+    model: MODEL_RETETE,
+    contents: cerere,
+    config: { responseMimeType: "application/json", responseJsonSchema: schema, maxOutputTokens: 6000, httpOptions: { timeout: 50_000 } },
+  });
+  console.log("retete", masa, JSON.stringify(m.usageMetadata ?? {}));
+  const out = JSON.parse(m.text ?? "");
   return (out.retete ?? []).slice(0, cate).map((r: any) => ({
     masa, nume: text(r.nume, 80), minute: Math.max(1, Math.min(240, r.minute | 0)), dulap: text(r.dulap, 160),
     ingrediente: (r.ingrediente ?? []).slice(0, 14).map((i: any) => ({ id: text(i.id, 40), nume: text(i.nume, 60), cantitate: text(i.cantitate, 40) })),
