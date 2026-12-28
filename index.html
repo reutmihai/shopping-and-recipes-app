@@ -26,11 +26,11 @@ input{width:100%;min-height:48px;padding:0 14px;border:2px solid var(--line);bor
 header{background:var(--beet);color:#fff;padding-block:calc(22px + env(safe-area-inset-top)) 20px}
 header h1{font-size:34px}header p{margin:6px 0 0}
 .bar{height:10px;border-radius:9px;background:#ffffff38;margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sun);transition:width .25s}
-#sync{font-size:13px;opacity:.9}
+.sy{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:-12px}.sy button{flex:none;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 #fresh{background:var(--sun);color:#2a0a18;padding-block:12px}#fresh .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #fresh button{background:#2a0a18;color:#fff;border-radius:12px;padding:8px 16px;font-weight:600}
 </style>
-<header><div class="wrap"><h1 id="title">Ce iei săptămâna asta?</h1><p id="sub">Se încarcă…</p><div class="bar" id="bar" hidden><i id="fill"></i></div><div id="sync" role="status"></div></div></header>
+<header><div class="wrap"><h1 id="title">Ce iei săptămâna asta?</h1><p id="sub">Se încarcă…</p><div class="bar" id="bar" hidden><i id="fill"></i></div><div class="sy"><span id="sync" role="status"></span><button data-a="sync" id="syncb">Sincronizare</button></div></div></header>
 <div id="fresh" hidden><div class="wrap"><b>A început o săptămână nouă.</b><button data-a="new">Începe lista nouă</button></div></div>
 
 <style>
@@ -86,6 +86,13 @@ ol{padding-left:22px;margin:8px 0 20px}ol li{margin-bottom:8px}
 <section id="t-mese" hidden><div id="plan"></div></section>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button data-a="close">Închide</button></div><div class="db" id="dbody"></div></dialog>
+
+<dialog id="sd" aria-labelledby="st"><div class="dh"><h2 id="st">Sincronizare</h2><button data-a="syncclose">Închide</button></div><div class="db">
+<div id="s-off"><p style="margin-top:0">Scrie codul tău personal ca să păstrezi lista și mesele și online.</p>
+<form id="f3"><input id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="Codul personal"><button class="main" id="codb">Leagă</button></form>
+<p id="serr" role="alert"></p><p class="mut">Dacă ai deja o listă online, ea o înlocuiește pe cea de pe acest dispozitiv.</p></div>
+<div id="s-on" hidden><p style="margin-top:0" id="sinfo"></p><p class="mut">Lista rămâne și pe telefon, deci merge fără internet. Dacă modifici pe două dispozitive în același timp, rămâne ultima modificare.</p><div class="acts"><button class="main" data-a="syncnow">Sincronizează acum</button><button class="alt" data-a="unlink">Deconectează dispozitivul</button></div></div>
+</div></dialog>
 
 <style>
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:2;padding-bottom:env(safe-area-inset-bottom)}
@@ -144,26 +151,52 @@ const monday=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-
 const nice=d=>d.getDate()+" "+MON[d.getMonth()];
 const blank=()=>({t:0,week:iso(monday()),picks:{},cart:{},home:{},own:{},plan:{},uses:{},last:{}});
 const KEY="cos-si-mese-v1";
-let S=blank(),seen=false,ready=false,tab="alege",more=0,cur=null,undo=null,ref=null,saving=false,failed=false,tt;
-try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.S){S={...blank(),...l.S};seen=!!l.seen}}catch{}
-const mirror=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,seen}))}catch{}};
+let S=blank(),ready=false,tab="alege",more=0,cur=null,undo=null,saving=false,failed=false,tt;
+try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.S){S={...blank(),...l.S}}}catch{}
+const mirror=()=>{try{localStorage.setItem(KEY,JSON.stringify({S}))}catch{}};
 const copy=o=>JSON.parse(JSON.stringify(o));
 const prod=id=>P[id]||{id,name:S.own[id]||"Produs",de:"",pack:""};
 const has=id=>!!(S.picks[id]||S.home[id]);
 const missing=r=>r.ing.filter(([id])=>!has(id));
 
-async function save(){
-  if(!ref||!seen||saving)return;saving=true;const t=S.t;
-  try{await ref.set(copy(S));failed=false}catch{failed=true}
-  saving=false;status();if(!failed&&S.t!==t)save();
+// ---------- sincronizare cu Supabase ----------
+// Cheia e publica: fara codul personal nu se poate citi sau scrie nimic.
+const API="https://xjillntkafnazohofayx.supabase.co/rest/v1/rpc/",PUB="sb_publishable_vgEAIDYYpABLpW9l1HAXng_z3ruvMdM",CK="cos-si-mese-cod";
+let code="",okAt=0,syncedT=0;
+try{code=localStorage.getItem(CK)||""}catch{}
+async function rpc(fn,body){
+  const x=new AbortController(),k=setTimeout(()=>x.abort(),12000);
+  try{const r=await fetch(API+fn,{method:"POST",headers:{apikey:PUB,"Content-Type":"application/json"},body:JSON.stringify(body),signal:x.signal});
+    if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(k)}
 }
+function take(d,force){if(d&&(force||d.t>S.t)){S={...blank(),...copy(d)};undo=null;$("toast").hidden=true;mirror();draw()}}
+// Cea mai noua stare castiga, atat aici cat si in baza de date.
+async function sync(){
+  if(!code||saving)return;saving=true;const t=S.t,c=code;
+  try{
+    let r=await rpc("citeste_stare",{p_cod:c});
+    if(r.ok&&S.t&&S.t>(r.data?.t||0))r=await rpc("scrie_stare",{p_cod:c,p_data:copy(S)});
+    if(c===code){
+      if(!r.ok)forget("Codul nu mai e valabil. Leagă din nou dispozitivul.");
+      else{take(r.data);syncedT=r.data?.t||0;failed=false;okAt=Date.now()}
+    }
+  }catch{failed=true}
+  saving=false;status();if(!failed&&code&&S.t!==syncedT&&S.t!==t)sync();
+}
+const save=sync;
+function forget(m){code="";okAt=0;failed=false;try{localStorage.removeItem(CK)}catch{}$("serr").textContent=m||""}
 function change(fn,msg){
   if(!ready)return;
   const before=copy(S);fn();S.t=Math.max(Date.now(),before.t+1);mirror();draw();save();
   if(msg){undo=before;$("toast").firstElementChild.textContent=msg;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,7000)}
   else{undo=null;$("toast").hidden=true}
 }
-function status(){$("sync").textContent=!ready?"":failed?"Fără legătură. Modificările sunt păstrate pe telefon.":""}
+function status(){
+  const h=okAt?new Date(okAt).toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"}):"";
+  $("sync").textContent=!code?"Salvat doar pe acest dispozitiv":failed?"Fără legătură, salvat pe telefon":okAt?"Salvat și online":"Se conectează…";
+  $("s-off").hidden=!!code;$("s-on").hidden=!code;
+  $("sinfo").textContent=failed?"Nu pot ajunge la baza de date. Încerc din nou automat.":okAt?"Dispozitivul e legat. Ultima sincronizare: "+h+".":"Se conectează…";
+}
 
 function draw(){
   const f=document.activeElement?.dataset?.k;
@@ -245,34 +278,30 @@ const A={
   more(){more+=3;drawDlg()},
   choose(v){const k=cur.k;$("dlg").close();change(()=>S.plan[k]=v)},
   drop(){const k=cur.k;$("dlg").close();change(()=>delete S.plan[k],"Masa a fost scoasă")},
-  close(){$("dlg").close()}
+  close(){$("dlg").close()},
+  sync(){status();$("sd").showModal()},syncclose(){$("sd").close()},syncnow(){sync()},
+  unlink(){forget();status()}
 };
-document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)A[b.dataset.a](b.dataset.v);else if(e.target===$("dlg"))$("dlg").close()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)A[b.dataset.a](b.dataset.v);else if(e.target.tagName==="DIALOG")e.target.close()});
 $("q").addEventListener("input",drawPick);
 for(const[f,i]of[["f1","own1"],["f2","own2"]])$(f).addEventListener("submit",e=>{e.preventDefault();const v=$(i).value.trim();if(!v||!ready)return;
   const all=[...Object.values(P),...Object.keys(S.own).map(prod)],m=all.find(p=>norm(p.name)===norm(v));
   $(i).value="";change(()=>{const id=m?m.id:"x"+Date.now().toString(36);if(!m)S.own[id]=v;if(!S.picks[id])pickNew(id)})});
-addEventListener("online",save);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();if(failed)save()}});
-
-const go=()=>{if(!ready){ready=true;draw()}};
-async function connect(){
-  const timer=setTimeout(go,10000);
+$("f3").addEventListener("submit",async e=>{
+  e.preventDefault();const v=$("cod").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(!v||$("codb").disabled)return;
+  $("codb").disabled=true;$("serr").textContent="Verific codul…";
   try{
-    const db=await window.claude?.use?.("db");
-    if(!db){clearTimeout(timer);return go()}
-    ref=db.doc("app/current");
-    ref.onSnapshot(s=>{
-      if(s.metadata?.fromCache)return;
-      clearTimeout(timer);
-      const d=s.exists?s.data():null,first=!seen;seen=true;
-      if(d&&(first||d.t>S.t))S={...blank(),...copy(d)};
-      else if(S.t&&(!d||S.t>d.t))save();
-      mirror();ready=true;draw();
-    },()=>{clearTimeout(timer);failed=true;go();status()});
-  }catch{clearTimeout(timer);go()}
-}
-function start(d){if(["alege","lista","mese"].includes(d?.tab))tab=d.tab;for(const i of["q","own1","own2"])if(d?.[i])$(i).value=d[i];draw();connect()}
+    const r=await rpc("citeste_stare",{p_cod:v});
+    if(!r.ok)$("serr").textContent="Codul nu e corect. Verifică-l și încearcă din nou.";
+    else{code=v;try{localStorage.setItem(CK,v)}catch{}$("cod").value="";$("serr").textContent="";if(r.data)take(r.data,true);await sync()}
+  }catch{$("serr").textContent="Nu pot ajunge la baza de date. Verifică internetul și încearcă din nou."}
+  $("codb").disabled=false;
+});
+addEventListener("online",sync);
+setInterval(()=>{if(!document.hidden)sync()},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();sync()}});
+
+function start(d){if(["alege","lista","mese"].includes(d?.tab))tab=d.tab;for(const i of["q","own1","own2"])if(d?.[i])$(i).value=d[i];ready=true;draw();sync()}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab,q:$("q").value,own1:$("own1").value,own2:$("own2").value}));
 hot?.ready?hot.ready(start):start(hot?.data??{});

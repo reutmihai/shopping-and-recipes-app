@@ -7,4 +7,4 @@ Aplicație web instalabilă pentru cumpărături și mese pe săptămână: aleg
 - `manifest.webmanifest` și iconițele: instalarea pe telefon
 - `netlify.toml`: publicarea pe Netlify, fără pas de build
 
-Datele se păstrează doar pe telefon, în browser. Aplicația nu are server sau conturi.
+Datele se păstrează pe telefon. Opțional, cu un cod personal, se sincronizează în Supabase (proiectul `cos-si-mese`). Baza de date ține doar amprenta codului, iar tabelul nu e accesibil direct: totul trece prin funcțiile din `supabase/migrations`.
