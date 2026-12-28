@@ -1,0 +1,12 @@
+{
+  "name": "shopping-and-recipes-app",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^7.1.1",
+    "typescript": "^5.9.0"
+  }
+}
