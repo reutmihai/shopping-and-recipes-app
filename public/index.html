@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coș și mese</title>
+<meta name="description" content="Listă de cumpărături, rețete și mese pe săptămână.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0e3b28"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Coș și mese"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6f0dd,#0a2117);--card:light-dark(#fff,#143526);--ink:light-dark(#0c2a1c,#eaf6e4);--mut:light-dark(#4b6656,#a6c5b1);--deep:#0e3b28;--leaf:light-dark(#1d6b45,#8fdc9f);--lime:#c9f26b;--line:light-dark(#cbdcc2,#24503b);--soft:light-dark(#d5e6c9,#1b4431);--sh:0 1px 2px #0c2a1c1f,0 6px 16px #0c2a1c14}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.12;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation;transition:transform .12s,background .2s,color .2s}
+button:active,.file:active{transform:scale(.95)}button:disabled{opacity:.6}
+input[type=search],input[type=text]{width:100%;min-height:50px;padding:0 16px;border:2px solid transparent;border-radius:16px;background:var(--card);box-shadow:var(--sh)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px;box-shadow:0 0 0 2px var(--deep)}
+.wrap{max-width:900px;margin:auto;padding-inline:16px}
+.main,.file{background:var(--deep);color:#fff;border-radius:16px;padding:11px 20px;font-weight:600;box-shadow:0 3px 0 #061d13}
+.main:active,.file:active{transform:translateY(3px);box-shadow:0 0 0 #061d13}
+.lime{background:var(--lime);color:#0c2a1c;box-shadow:0 3px 0 #8fb53a}.lime:active{box-shadow:0 0 0 #8fb53a}
+.alt{background:var(--soft);border-radius:16px;padding:10px 16px;font-weight:600}
+.mut{color:var(--mut);font-size:14px}[hidden]{display:none!important}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+@keyframes pop{0%{transform:scale(.93)}55%{transform:scale(1.045)}100%{transform:none}}.pop{animation:pop .28s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.in{animation:up .25s ease-out}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--deep);color:#fff;padding-block:calc(20px + env(safe-area-inset-top)) 20px;border-radius:0 0 28px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+header h1{font-size:33px}header p{margin:5px 0 0;color:#cfe6d4}
+#ring{flex:none;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--lime) var(--p,0%),#ffffff2b 0)}
+#ring b{width:52px;height:52px;border-radius:50%;background:var(--deep);display:grid;place-items:center;font-size:15px}
+.sy{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;margin:4px 0 -12px;color:#cfe6d4}.sy button{flex:none;font-weight:600;color:var(--lime)}
+#fresh{margin-top:14px}#fresh .wrap>div{background:var(--lime);color:#0c2a1c;border-radius:18px;padding:10px 10px 10px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+</style>
+<header><div class="wrap"><div class="top"><div><h1 id="title">Ce iei săptămâna asta?</h1><p id="sub">Se încarcă…</p></div><div id="ring" hidden><b id="rt"></b></div></div>
+<div class="sy"><span id="sync" role="status"></span><button data-a="sync">Sincronizare</button></div></div></header>
+<div id="fresh" hidden><div class="wrap"><div><b>A început o săptămână nouă</b><button class="main" data-a="new">Începe lista nouă</button></div></div></div>
+
+<style>
+section{padding-top:18px}
+.cat{font-size:23px;margin:28px 0 12px;scroll-margin-top:76px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-inline:-16px;padding:10px 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:var(--card);border-radius:99px;padding:8px 16px;font-weight:600;box-shadow:var(--sh)}.chip[aria-pressed=true]{background:var(--deep);color:var(--lime)}
+.stick{position:sticky;top:0;z-index:1;background:var(--bg);margin-inline:-16px;padding-inline:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{position:relative;text-align:left;background:var(--card);border-radius:20px;padding:12px;min-height:116px;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.22;overflow-wrap:break-word;box-shadow:var(--sh)}
+.tile i{font-style:normal;font-size:32px;line-height:1.15;margin-bottom:auto}.tile b{font-weight:600;margin-top:8px}.tile span{font-size:13px;color:var(--mut)}
+.tile em{position:absolute;top:10px;right:10px;font-style:normal;font-size:13px;font-weight:600;background:var(--soft);border-radius:99px;padding:3px 10px}
+.tile[aria-pressed=true]{background:var(--deep);color:#fff}.tile[aria-pressed=true] span{color:#cfe6d4}.tile[aria-pressed=true] em{background:var(--lime);color:#0c2a1c}
+form{display:flex;gap:10px;margin-top:12px}form input{flex:1}form button{flex:none}
+</style>
+<main class="wrap">
+<section id="t-alege">
+<input id="q" type="search" placeholder="Caută un produs" aria-label="Caută un produs">
+<div class="stick"><div class="chips" id="jump"></div></div>
+<div id="pick"></div>
+<h2 class="cat">Altceva</h2>
+<form id="f1"><input type="text" id="own1" maxlength="60" placeholder="Scrie un produs" aria-label="Produs nou"><button class="main">Adaugă</button></form>
+</section>
+
+<style>
+.box{background:var(--card);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+.row{display:flex;align-items:center;gap:4px;padding-inline:14px 6px;border-bottom:1px solid var(--line);transition:background .2s}.row:last-child{border:0}
+.tick{flex:1;display:flex;align-items:center;gap:13px;text-align:left;padding:12px 0;min-height:66px;line-height:1.25}
+.tick i{flex:none;width:34px;height:34px;border:3px solid var(--leaf);border-radius:50%;display:grid;place-items:center;transition:background .2s}
+.tick b{display:block;font-size:18px;font-weight:600;overflow-wrap:anywhere}.tick small{font-size:14px;color:var(--mut)}
+.tick svg{width:20px;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .25s}.on .tick i{background:var(--lime);border-color:var(--lime)}.on .tick svg{stroke-dashoffset:0}
+.on b{text-decoration:line-through;color:var(--mut)}
+.step{flex:none;display:flex;align-items:center}.step button{width:44px;font-size:24px;color:var(--leaf)}.step span{width:20px;text-align:center;font-weight:600}
+.empty{background:var(--deep);color:#fff;border-radius:24px;padding:26px 20px}.empty h2{font-size:25px}.empty p{margin:8px 0 18px;color:#cfe6d4}
+</style>
+<section id="t-lista" hidden>
+<div id="list"></div>
+<form id="f2"><input type="text" id="own2" maxlength="60" placeholder="Mai adaugă ceva" aria-label="Mai adaugă ceva pe listă"><button class="main">Adaugă</button></form>
+<div class="acts" id="listacts"></div>
+</section>
+
+<style>
+.file{display:inline-flex;align-items:center;gap:10px;min-height:50px;cursor:pointer;transition:transform .12s}.file:focus-within{outline:3px solid #fff;outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.have{display:flex;flex-wrap:wrap;gap:8px}.have button{background:var(--card);border-radius:99px;padding:8px 14px;font-weight:600;box-shadow:var(--sh)}.have button::after{content:"×";margin-left:9px;color:var(--mut)}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.load{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-4px;margin-right:9px}
+.err{background:#ffe0d6;color:#5b1604;border-radius:16px;padding:12px 16px;margin:14px 0 0}
+</style>
+<section id="t-acasa" hidden>
+<div class="empty"><h2>Ai făcut cumpărăturile?</h2><p>Pozează bonul și trec eu produsele aici. Dacă bonul e lung, fă două-trei poze.</p>
+<label class="file lime"><input type="file" id="bon" accept="image/*" multiple><span id="bont">Pozează bonul</span></label></div>
+<p class="err" id="bonerr" role="alert" hidden></p>
+<h2 class="cat">Mai ai și altceva prin casă?</h2>
+<form id="f4" style="margin-top:0"><input type="text" id="own4" maxlength="60" placeholder="De exemplu orez, ceapă" aria-label="Produs pe care îl ai acasă" autocomplete="off"><button class="main">Adaugă</button></form>
+<div class="sug" id="sug"></div>
+<div id="home"></div>
+</section>
+
+<style>
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-top:6px}
+.rc{position:relative;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:var(--sh)}
+.rc>button:first-child{display:block;width:100%;text-align:left;padding:0;line-height:1.25}
+.ph{display:grid;place-items:center;width:100%;aspect-ratio:4/3;background:var(--deep);font-size:54px;overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.rc .tx{display:block;padding:10px 12px 13px}.rc b{display:block;font-weight:600}.rc small{font-size:14px;color:var(--mut)}
+.bd{position:absolute;left:8px;top:8px;background:var(--lime);color:#0c2a1c;font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px}.bd.x{background:#fff}
+.fav{position:absolute;right:6px;top:6px;width:44px;display:grid;place-items:center;border-radius:50%;background:#0e3b28cc}.fav svg{width:22px;fill:none;stroke:#fff;stroke-width:2}.fav[aria-pressed=true] svg{fill:var(--lime);stroke:var(--lime)}
+.gen{background:var(--deep);color:#fff;border-radius:24px;padding:20px}.gen h2{font-size:24px}.gen p{margin:6px 0 0;color:#cfe6d4}
+</style>
+<section id="t-retete" hidden>
+<div class="gen"><h2>Ce gătesc din ce am?</h2><p id="gent"></p><div class="acts"><button class="main lime" data-a="gen" data-v="zi" id="g1">Idei pentru azi</button><button class="main lime" data-a="gen" data-v="saptamana" id="g2">Idei pentru săptămână</button></div><p class="err" id="generr" role="alert" hidden></p></div>
+<div style="margin-top:16px"><input id="rq" type="search" placeholder="Caută o rețetă sau un ingredient" aria-label="Caută o rețetă"></div>
+<div class="stick"><div class="chips" id="rf"></div></div>
+<div id="recs"></div>
+</section>
+
+<style>
+.day{margin-bottom:24px}.day h2{font-size:23px;margin-bottom:10px}.day.now h2::after{content:"azi";background:var(--deep);color:var(--lime);font-size:14px;border-radius:99px;padding:3px 11px;margin-left:10px;vertical-align:middle}
+.meal{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border-radius:20px;padding:8px 14px 8px 8px;margin-bottom:8px;min-height:72px;line-height:1.25;box-shadow:var(--sh)}
+.meal .ph{flex:none;width:60px;height:60px;aspect-ratio:auto;border-radius:14px;font-size:28px}.meal .mt{flex:1}
+.meal small{display:block;font-size:14px;color:var(--mut)}.meal b{font-weight:600}.meal>span:last-child{flex:none;font-size:14px;font-weight:600;color:var(--leaf)}
+.meal.no{background:none;box-shadow:none;border:2px dashed var(--line);padding-left:16px}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(640px,100%);max-width:100%;max-height:90dvh;margin:auto auto 0;border-radius:26px 26px 0 0}
+dialog[open]{animation:up .25s ease-out}dialog::backdrop{background:#04120cbf}
+.dh{position:sticky;top:0;background:var(--deep);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}.dh h2{font-size:23px}.dh button{flex:none;font-weight:600;color:var(--lime)}
+.db{padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+.hero{margin:-16px -16px 14px}.hero .ph{aspect-ratio:16/10;font-size:96px}
+.opt{display:flex;gap:12px;background:var(--card);border-radius:20px;padding:10px;margin-bottom:10px;box-shadow:var(--sh)}.opt .ph{flex:none;width:92px;height:92px;aspect-ratio:auto;border-radius:14px;font-size:42px}.opt h3{font-size:19px}.opt p{margin:4px 0 0}.opt .acts{gap:8px;margin-top:10px}.opt .acts button{padding:7px 14px}
+.ing{list-style:none;padding:0 14px;margin:10px 0 20px;background:var(--card);border-radius:20px}.ing li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.ing li:last-child{border:0}
+.ing .acts{margin:0;gap:8px}.ing .acts button{padding:6px 12px;font-size:14px}
+ol{padding-left:22px;margin:10px 0 20px}ol li{margin-bottom:10px}ol li::marker{font-weight:600;color:var(--leaf)}
+.wday{background:var(--card);border-radius:20px;padding:12px 14px;margin-bottom:10px}.wday .acts{margin-top:8px;gap:8px}.wday .alt{padding:8px 13px}
+</style>
+<section id="t-mese" hidden><div id="plan"></div></section>
+<p class="mut" id="cred" hidden style="margin-top:26px"><button data-a="credits" style="text-decoration:underline">Autorii pozelor</button></p>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button data-a="close">Închide</button></div><div class="db" id="dbody"></div></dialog>
+<dialog id="sd" aria-labelledby="st"><div class="dh"><h2 id="st">Sincronizare</h2><button data-a="syncclose">Închide</button></div><div class="db">
+<div id="s-off"><p style="margin-top:0">Scrie codul tău personal ca să păstrezi lista și mesele online, să citești bonul și să primești rețete din ce ai.</p>
+<form id="f3"><input type="text" id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="Codul personal"><button class="main" id="codb">Leagă</button></form>
+<p id="serr" role="alert"></p><p class="mut">Dacă ai deja o listă online, ea o înlocuiește pe cea de pe acest dispozitiv.</p></div>
+<div id="s-on" hidden><p style="margin-top:0" id="sinfo"></p><p class="mut">Lista rămâne și pe telefon, deci merge fără internet. Dacă modifici pe două dispozitive în același timp, rămâne ultima modificare.</p><div class="acts"><button class="main" data-a="syncnow">Sincronizează acum</button><button class="alt" data-a="unlink">Deconectează dispozitivul</button></div></div>
+</div></dialog>
+
+<style>
+nav{position:fixed;inset:auto 0 0;z-index:3;padding:0 10px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+nav div{pointer-events:auto;max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--deep);border-radius:26px;padding:7px;box-shadow:0 8px 26px #04120c66}
+nav button{position:relative;color:#cfe6d4;border-radius:20px;font-size:13px;font-weight:600;min-height:56px;padding:5px 0;display:grid;justify-items:center;align-content:center;gap:2px}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current=page]{background:var(--lime);color:#0c2a1c}
+nav u{position:absolute;top:3px;left:calc(50% + 7px);text-decoration:none;background:#fff;color:#0c2a1c;font-size:13px;line-height:18px;min-width:18px;border-radius:9px;padding:0 5px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:16px;padding:4px 8px 4px 16px;display:flex;gap:10px;align-items:center;z-index:4;min-height:50px}
+#toast button{font-weight:600;text-decoration:underline;padding:0 8px}
+</style>
+<div id="toast" role="status" hidden><span></span><button data-a="undo">Anulează</button></div>
+<nav aria-label="Pagini"><div>
+<button data-a="tab" data-v="alege"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6"/></svg>Alege</button>
+<button data-a="tab" data-v="lista"><svg viewBox="0 0 24 24"><path d="M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6M9 14l2 2 4-4"/></svg>Lista<u id="n1" hidden></u></button>
+<button data-a="tab" data-v="acasa"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>Acasă</button>
+<button data-a="tab" data-v="retete"><svg viewBox="0 0 24 24"><path d="M5 11h14v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2 13h3M19 13h3M9 3v4M12 5v2M15 3v4"/></svg>Rețete</button>
+<button data-a="tab" data-v="mese"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg>Mese</button>
+</div></nav>
+
+<script>
+{
+// id | nume | nume german | ambalaj orientativ
+const CATS=[
+["Legume","rosii|Roșii|Tomaten|500 g;castraveti|Castravete|Gurke|1 buc;ardei|Ardei gras|Paprika|3 buc;ceapa|Ceapă|Zwiebeln|1 kg;usturoi|Usturoi|Knoblauch|1 pachet;cartofi|Cartofi|Kartoffeln|2 kg;broccoli|Broccoli|Brokkoli|500 g;spanac|Spanac baby|Babyspinat|1 pungă;salata|Salată verde|Salat|1 buc;morcovi|Morcovi|Karotten|1 kg;dovlecel|Dovlecel|Zucchini|1 buc;vinete|Vinete|Auberginen|2 buc;ciuperci|Ciuperci|Champignons|400 g;mazare|Mazăre congelată|Erbsen (TK)|1 pungă"],
+["Fructe","mere|Mere|Äpfel|1 kg;banane|Banane|Bananen|1 kg;fpadure|Fructe de pădure congelate|Beerenmischung (TK)|1 pungă;portocale|Portocale|Orangen|1 plasă;kiwi|Kiwi|Kiwi|6 buc;struguri|Struguri|Trauben|500 g;lamai|Lămâi|Zitronen|1 plasă;avocado|Avocado|Avocado|2 buc"],
+["Pâine și cereale","ovaz|Fulgi de ovăz|Haferflocken|500 g;paine|Pâine integrală|Vollkornbrot|1 buc;lipii|Lipii|Weizen-Wraps|1 pachet;chifle|Chifle de burger|Burger Buns|1 pachet;orez|Orez|Reis|1 kg;paste|Paste integrale|Vollkornnudeln|500 g;couscous|Cușcuș|Couscous|500 g;malai|Mălai|Maisgrieß|500 g"],
+["Carne, pește și ouă","oua|Ouă|Eier|10 buc;pui|Piept de pui|Hähnchenbrustfilet|600 g;pulpe|Pulpe de pui|Hähnchenschenkel|1 kg;aripioare|Aripioare de pui|Hähnchenflügel|1 kg;vita|Carne tocată de vită|Rinderhackfleisch|500 g;steak|Friptură de vită|Rindersteak|1 buc;rata|Piept de rață|Entenbrustfilet|1 buc;bacon|Bacon|Bacon|1 pachet;somon|File de somon|Lachsfilet|250 g;ton|Ton|Thunfisch|1 conservă"],
+["Lactate","iaurt|Iaurt grecesc|Joghurt griechischer Art|1 kg;skyr|Skyr|Skyr|500 g;quark|Brânză de vaci slabă|Magerquark|500 g;lapte|Lapte|Milch|1 l;cascaval|Cașcaval|Gouda|1 pachet;mozzarella|Mozzarella|Mozzarella|1 buc;parmezan|Parmezan|Parmesan|1 bucată;feta|Telemea sau feta|Hirtenkäse|200 g;smantana|Smântână de gătit|Kochsahne|200 g;unt|Unt|Butter|250 g"],
+["Cămară și gustări","rosiic|Roșii la conservă|Gehackte Tomaten|1 conservă;naut|Năut|Kichererbsen|1 conservă;linte|Linte roșie|Rote Linsen|500 g;fasole|Fasole roșie|Kidneybohnen|1 conservă;nuci|Nuci|Walnüsse|200 g;arahide|Unt de arahide|Erdnussmus|1 borcan;miere|Miere|Honig|1 borcan;soia|Sos de soia|Sojasauce|1 sticlă;garam|Garam masala|Garam Masala|1 pliculeț;hummus|Hummus|Hummus|200 g;ciocolata|Ciocolată neagră|Zartbitterschokolade|100 g"]
+].map(([n,s])=>({n,items:s.split(";").map(x=>{const[id,name,de,pack]=x.split("|");return{id,name,de,pack}})}));
+const E={"rosii": "🍅", "castraveti": "🥒", "ardei": "🫑", "ceapa": "🧅", "usturoi": "🧄", "cartofi": "🥔", "broccoli": "🥦", "spanac": "🥬", "salata": "🥗", "morcovi": "🥕", "dovlecel": "🥒", "vinete": "🍆", "ciuperci": "🍄", "mazare": "🫛", "mere": "🍎", "banane": "🍌", "fpadure": "🫐", "portocale": "🍊", "kiwi": "🥝", "struguri": "🍇", "lamai": "🍋", "avocado": "🥑", "ovaz": "🌾", "paine": "🍞", "lipii": "🌯", "chifle": "🍔", "orez": "🍚", "paste": "🍝", "couscous": "🥣", "malai": "🌽", "oua": "🥚", "pui": "🍗", "pulpe": "🍗", "aripioare": "🍗", "vita": "🥩", "steak": "🥩", "rata": "🦆", "bacon": "🥓", "somon": "🐟", "ton": "🐟", "iaurt": "🥛", "skyr": "🥛", "quark": "🥣", "lapte": "🥛", "cascaval": "🧀", "mozzarella": "🧀", "parmezan": "🧀", "feta": "🧀", "smantana": "🥛", "unt": "🧈", "rosiic": "🥫", "naut": "🫘", "linte": "🫘", "fasole": "🫘", "nuci": "🌰", "arahide": "🥜", "miere": "🍯", "soia": "🍶", "garam": "🌶️", "hummus": "🫘", "ciocolata": "🍫"};
+const P={};CATS.forEach(c=>c.items.forEach(p=>{p.e=E[p.id];P[p.id]=p}));
+// b = mic dejun, c = caserolă, s = cină. Cantități pentru o porție.
+const R=[
+["omleta","Omletă cu bacon și spanac","b",12,"oua:3 buc;bacon:3 felii;spanac:1 mână;paine:1 felie","sare, piper",["Pune baconul în tigaia de fontă rece și încălzește-l la foc mediu până e crocant. Scoate-l; grăsimea lui ajunge pentru omletă.","Pune spanacul un minut, până se înmoaie.","Toarnă ouăle bătute și ține la foc mic până se leagă.","Pune baconul deasupra și servește cu pâine."]],
+["ochiuri","Ouă ochi cu avocado pe pâine","b",10,"oua:2 buc;avocado:½ buc;paine:2 felii;rosii:1 buc;unt:1 linguriță","sare, piper",["Prăjește pâinea și întinde avocado zdrobit pe ea.","Topește untul la foc mic, sparge ouăle și acoperă tigaia până se leagă albușul.","Pune ouăle pe pâine, cu roșii alături."]],
+["quesadilla","Quesadilla cu ou și cașcaval","b",12,"lipii:1 buc;oua:2 buc;cascaval:2 felii;ardei:½ buc","piper, boia",["Fă ouăle jumări cu ardeiul tăiat mic.","Pune-le cu cașcavalul pe jumătate de lipie și îndoaie.","Rumenește în tigaia de fontă uscată, 2 minute pe fiecare parte."]],
+["terci","Ovăz cu lapte, banană și nuci","b",8,"ovaz:60 g;lapte:250 ml;banane:1 buc;nuci:1 mână","scorțișoară",["Fierbe ovăzul în lapte 5 minute, amestecând.","Adaugă banana tăiată, nucile și scorțișoara."]],
+["overnight","Ovăz la rece cu fructe de pădure","b",5,"ovaz:60 g;skyr:150 g;lapte:120 ml;fpadure:1 mână;miere:1 linguriță","",["Seara, amestecă ovăzul, skyrul și laptele într-un borcan.","Fierbe fructele congelate un minut, lasă-le să se răcească și pune-le deasupra cu mierea.","Ține la frigider până dimineața."]],
+["iaurtb","Iaurt cu măr, ovăz și nuci","b",4,"iaurt:250 g;mere:1 buc;ovaz:3 linguri;nuci:1 mână;miere:1 linguriță","",["Taie mărul cubulețe.","Pune totul peste iaurt. Dacă vrei ovăzul crocant, prăjește-l 2 minute în tigaia uscată."]],
+["quarkb","Brânză de vaci cu kiwi și unt de arahide","b",4,"quark:250 g;kiwi:2 buc;arahide:1 lingură;ovaz:2 linguri","",["Subțiază brânza cu puțină apă sau lapte.","Pune deasupra kiwi, untul de arahide și ovăzul."]],
+["shakshuka","Shakshuka","bs",25,"oua:3 buc;rosiic:1 conservă;ardei:1 buc;ceapa:½ buc;usturoi:1 cățel;paine:2 felii","boia, chimion, sare, ulei de măsline",["Înăbușă ceapa și ardeiul cu puțin ulei și un strop de apă, 6 minute.","Adaugă usturoiul, condimentele și roșiile. Fierbe 8 minute.","Fă trei locuri în sos, sparge ouăle, acoperă și lasă 5–7 minute, până se leagă."]],
+["puiorez","Pui cu orez și broccoli","c",30,"pui:180 g;orez:70 g;broccoli:200 g;soia:1 lingură;usturoi:1 cățel","boia, piper",["Fierbe orezul. În ultimele 4 minute pune broccoli la abur deasupra.","Taie puiul cuburi și rumenește-l în tigaia de fontă până nu mai e roz deloc la mijloc.","Adaugă usturoiul și sosul de soia, apoi amestecă un minut.","Răcește repede și pune caserola la frigider."]],
+["cuscuston","Cușcuș cu ton și legume","c",12,"couscous:70 g;ton:1 conservă;castraveti:½ buc;rosii:2 buc;lamai:½ buc","ulei de măsline, sare",["Toarnă apă clocotită peste cușcuș, acoperă și lasă 5 minute.","Amestecă tonul scurs și legumele tăiate.","Pune zeama de lămâie și o linguriță de ulei."]],
+["wrapp","Lipie cu pui, hummus și salată","c",15,"lipii:2 buc;pui:150 g;hummus:3 linguri;salata:câteva frunze;ardei:½ buc","boia, sare",["Taie puiul fâșii și rumenește-l până e făcut complet.","Întinde hummusul pe lipii, adaugă puiul răcit, salata și ardeiul.","Rulează strâns și taie în două."]],
+["pastepui","Paste cu pui și spanac","cs",25,"paste:80 g;pui:150 g;spanac:2 mâini;smantana:50 ml;usturoi:1 cățel","sare, piper",["Fierbe pastele și păstrează puțină apă.","Rumenește puiul tăiat cuburi până nu mai e roz.","Adaugă usturoiul, smântâna, spanacul și un strop din apa pastelor, apoi amestecă pastele."]],
+["grecsalata","Salată cu năut și telemea","c",10,"naut:½ conservă;feta:100 g;castraveti:½ buc;rosii:2 buc;ardei:½ buc;paine:1 felie","ulei de măsline, oregano",["Clătește năutul și taie legumele cuburi.","Amestecă totul cu oregano și o linguriță de ulei.","Ia pâinea separat, ca să nu se înmoaie."]],
+["linte","Supă cremă de linte roșie","cs",30,"linte:80 g;morcovi:2 buc;ceapa:½ buc;rosiic:½ conservă;lamai:½ buc","chimion, boia, sare",["Pune legumele tăiate, lintea clătită, roșiile și 500 ml apă la fiert.","Fierbe 20 de minute, până se desface lintea.","Pasează și potrivește cu lămâie și sare."]],
+["cartofipui","Pulpe de pui la cuptor cu cartofi","cs",55,"pulpe:2 buc;cartofi:300 g;morcovi:2 buc;usturoi:3 căței","boia, cimbru, sare, 1 linguriță ulei",["Încinge cuptorul la 200 °C.","Amestecă legumele tăiate cu uleiul și condimentele, apoi pune puiul deasupra.","Coace 45–50 de minute, până când sucul de lângă os iese limpede."]],
+["chili","Chili cu vită și fasole","cs",40,"vita:150 g;fasole:½ conservă;rosiic:1 conservă;ardei:1 buc;ceapa:½ buc;orez:60 g","chimion, boia, chili",["Rumenește carnea în tigaia de fontă, fără ulei.","Adaugă ceapa și ardeiul, apoi condimentele.","Pune roșiile și fasolea și fierbe 25 de minute.","Servește cu orez."]],
+["butter","Butter chicken cu orez","s",35,"pui:180 g;iaurt:3 linguri;rosiic:½ conservă;smantana:50 ml;unt:1 linguriță;garam:2 lingurițe;usturoi:2 căței;orez:70 g","boia, sare, ghimbir",["Amestecă puiul cuburi cu iaurtul, usturoiul și jumătate din garam masala. Lasă 15 minute.","Rumenește puiul în untul topit.","Adaugă roșiile și restul de condimente și fierbe 12 minute, până e făcut puiul.","Pune smântâna la final și servește cu orez."]],
+["aripi","Aripioare picante cu soia la cuptor","s",50,"aripioare:500 g;soia:3 linguri;miere:1 lingură;usturoi:2 căței;castraveti:1 buc","chili, piper",["Încinge cuptorul la 210 °C și usucă bine aripioarele.","Coace-le pe grătar 35 de minute și întoarce-le o dată.","Fierbe 2 minute soia, mierea, usturoiul și chili.","Unge aripioarele și mai coace 8 minute. Servește cu castravete."]],
+["steaks","Friptură de vită cu cartofi la cuptor","s",45,"steak:1 buc;cartofi:300 g;salata:½ buc;unt:1 linguriță;usturoi:1 cățel","sare, piper, rozmarin, 1 linguriță ulei",["Coace cartofii tăiați, cu uleiul și rozmarinul, 35–40 de minute la 200 °C.","Usucă bine carnea și sareaz-o.","Încinge tigaia de fontă și fă friptura 2–4 minute pe fiecare parte, după grosime.","Adaugă untul și usturoiul la final. Lasă carnea 5 minute înainte s-o tai."]],
+["ratas","Piept de rață cu cartofi și portocală","s",50,"rata:1 buc;cartofi:300 g;portocale:1 buc;spanac:1 mână","sare, piper, cimbru",["Coace cartofii 40 de minute la 200 °C.","Crestează pielea raței, sareaz-o și pune-o cu pielea în jos în tigaia rece. Lasă 10–12 minute la foc mediu.","Întoarce-o 2 minute, apoi pune-o 6–8 minute la cuptor.","Lasă 5 minute, taie și servește cu portocală și spanac."]],
+["burger","Burger de vită cu salată","s",25,"vita:180 g;chifle:1 buc;cascaval:1 felie;salata:câteva frunze;rosii:1 buc;ceapa:câteva inele","sare, piper",["Formează chiftelele fără să frămânți mult și sărează-le chiar înainte.","Fă-le în tigaia de fontă bine încinsă, 4–5 minute pe parte, până sunt făcute la mijloc.","Pune cașcavalul în ultimul minut și asamblează."]],
+["somons","Somon cu broccoli și cartofi","s",40,"somon:1 file;broccoli:250 g;cartofi:250 g;lamai:½ buc","sare, piper, 1 linguriță ulei",["Pune cartofii cuburi la cuptor, 20 de minute la 200 °C.","Adaugă broccoli și somonul în aceeași tavă.","Coace încă 14–16 minute, până când peștele se desface ușor. Servește cu lămâie."]],
+["dovlecelv","Tigaie cu vită, dovlecel și mozzarella","s",25,"vita:180 g;dovlecel:1 buc;rosiic:½ conservă;mozzarella:½ buc;usturoi:1 cățel","oregano, sare",["Rumenește carnea fără ulei.","Adaugă dovlecelul cuburi și usturoiul, 5 minute.","Pune roșiile și fierbe 8 minute.","Rupe mozzarella deasupra și acoperă până se topește."]],
+["ciupercio","Omletă la cuptor cu ciuperci și telemea","cs",30,"oua:4 buc;ciuperci:200 g;spanac:1 mână;feta:80 g;ceapa:½ buc","piper",["Încinge cuptorul la 180 °C.","Lasă ciupercile și ceapa în tigaia de fontă până se evaporă apa.","Adaugă spanacul, ouăle bătute și telemeaua.","Coace 15 minute, până se leagă la mijloc."]]
+,["clatite","Clătite din ovăz și banană","b",15,"banane:1 buc;ovaz:60 g;oua:2 buc;fpadure:1 mână;iaurt:2 linguri","scorțișoară",["Pasează banana cu ouăle și ovăzul, apoi lasă aluatul 5 minute.","Fă clătite mici în tigaia de fontă, la foc mic, 2–3 minute pe fiecare parte.","Servește cu iaurt și fructe de pădure bine încălzite."]],
+["friganele","Friganele cu fructe","b",12,"paine:2 felii;oua:2 buc;lapte:50 ml;unt:1 linguriță;portocale:½ buc;miere:1 linguriță","scorțișoară",["Bate ouăle cu laptele și scorțișoara.","Înmoaie pâinea pe ambele părți.","Rumenește-o în untul topit, 3 minute pe parte. Servește cu portocală și miere."]],
+["jumari","Jumări cu roșii și pâine","b",8,"oua:3 buc;rosii:1 buc;unt:1 linguriță;paine:1 felie","sare, piper",["Topește untul la foc mic.","Toarnă ouăle bătute și amestecă încet până se leagă.","Servește cu roșie și pâine prăjită."]],
+["smoothie","Smoothie verde cu kiwi și skyr","b",5,"kiwi:2 buc;banane:1 buc;spanac:1 mână;skyr:200 g;ovaz:2 linguri","",["Pune totul în blender cu 100 ml apă.","Mixează un minut și bea-l imediat."]],
+["caprese","Salată caprese cu pâine","c",8,"mozzarella:1 buc;rosii:2 buc;paine:2 felii;salata:câteva frunze","ulei de măsline, busuioc, sare",["Taie mozzarella și roșiile felii.","Așază-le alternativ, cu busuioc și o linguriță de ulei.","Pentru caserolă, ia pâinea separat și ține salata la rece."]],
+["caesar","Salată Caesar cu pui","cs",20,"pui:180 g;salata:1 buc;parmezan:20 g;paine:1 felie;iaurt:3 linguri;lamai:½ buc;usturoi:½ cățel","sare, piper, muștar",["Rumenește puiul în tigaia de fontă până nu mai e roz, apoi taie-l felii.","Prăjește pâinea și taie-o cuburi.","Amestecă iaurtul cu lămâia, muștarul și usturoiul.","Adună totul și rade parmezan deasupra."]],
+["supapui","Supă de pui cu legume","cs",50,"pulpe:1 buc;morcovi:2 buc;ceapa:1 buc;cartofi:1 buc;paste:40 g","sare, piper, pătrunjel",["Fierbe pulpa cu ceapa și morcovii în 1 l de apă, 35 de minute. Ia spuma.","Adaugă cartoful cuburi și pastele, încă 10 minute.","Desfă carnea de pe os, pune-o înapoi și potrivește de sare."]],
+["minestrone","Supă de legume cu fasole","cs",35,"fasole:½ conservă;dovlecel:½ buc;morcovi:1 buc;ceapa:½ buc;rosiic:½ conservă;paste:40 g","oregano, sare, 1 linguriță ulei",["Înăbușă ceapa și morcovul 5 minute.","Adaugă roșiile, dovlecelul și 600 ml apă și fierbe 12 minute.","Pune fasolea și pastele și fierbe până sunt gata pastele."]],
+["chana","Curry de năut","cs",25,"naut:1 conservă;rosiic:½ conservă;ceapa:1 buc;usturoi:2 căței;garam:2 lingurițe;orez:70 g","chimion, sare, 1 linguriță ulei",["Înăbușă ceapa și usturoiul 6 minute.","Adaugă condimentele, apoi roșiile și năutul scurs.","Fierbe 15 minute și servește cu orez."]],
+["gulas","Gulaș cu vită și cartofi","cs",100,"steak:200 g;cartofi:250 g;ardei:1 buc;ceapa:1 buc;rosii:1 buc;usturoi:1 cățel","boia dulce, chimen, sare",["Taie carnea cuburi și rumenește-o fără ulei.","Adaugă ceapa, apoi boiaua, roșia și ardeiul.","Acoperă cu apă și fierbe la foc mic cam o oră, până e fragedă.","Pune cartofii și mai fierbe 20 de minute."]],
+["bolognese","Paste bolognese","cs",40,"paste:80 g;vita:150 g;rosiic:½ conservă;morcovi:1 buc;ceapa:½ buc;parmezan:15 g","oregano, sare, piper",["Rumenește carnea până nu mai e roz.","Adaugă ceapa și morcovul rase, 5 minute.","Pune roșiile și fierbe 25 de minute la foc mic.","Amestecă cu pastele fierte și rade parmezan."]],
+["ardei","Ardei umpluți cu orez și vită","s",60,"ardei:2 buc;vita:150 g;orez:50 g;ceapa:½ buc;rosiic:½ conservă","mărar, sare, piper",["Încinge cuptorul la 190 °C și fierbe orezul pe jumătate.","Amestecă orezul cu carnea, ceapa și mărarul și umple ardeii.","Toarnă roșiile în tavă, acoperă și coace 45 de minute, până e făcută carnea la mijloc."]],
+["fajita","Fajita cu pui și ardei","s",20,"pui:180 g;ardei:2 buc;ceapa:1 buc;lipii:2 buc;avocado:½ buc;lamai:½ buc","boia, chimion, chili",["Condimentează puiul tăiat fâșii.","Încinge bine tigaia de fontă și rumenește puiul până e făcut complet.","Adaugă ardeiul și ceapa, 5 minute.","Servește în lipii, cu avocado și lămâie."]],
+["souvlaki","Frigărui de pui cu iaurt și castravete","s",25,"pui:200 g;iaurt:4 linguri;castraveti:½ buc;lamai:½ buc;usturoi:1 cățel;rosii:1 buc","oregano, sare, 1 linguriță ulei",["Amestecă puiul cuburi cu lămâia, oregano și uleiul.","Pune-l pe bețe și fă-l la grătar sau la cuptor, la 220 °C, 15 minute, până nu mai e roz.","Rade castravetele, stoarce-l și amestecă-l cu iaurtul și usturoiul."]],
+["musaca","Musaca de vinete și cartofi","s",80,"vinete:1 buc;cartofi:200 g;vita:150 g;rosiic:½ conservă;iaurt:4 linguri;oua:1 buc;parmezan:15 g","scorțișoară, oregano, sare",["Coace feliile de vinete și cartofi 20 de minute, la 200 °C.","Rumenește carnea, adaugă roșiile și condimentele și fierbe 10 minute.","Pune în straturi, cu iaurtul amestecat cu oul și parmezanul deasupra.","Coace 30 de minute la 180 °C."]],
+["mamaliga","Mămăligă cu brânză și ou","bs",20,"malai:70 g;feta:80 g;oua:1 buc;iaurt:2 linguri","sare",["Fierbe mălaiul în 300 ml apă cu sare, 15 minute, amestecând.","Fierbe oul cum îți place.","Servește cu brânză și iaurt."]],
+["cartofcopt","Cartof copt cu iaurt și ton","s",60,"cartofi:2 mari;ton:1 conservă;iaurt:3 linguri;ceapa:câteva inele;salata:câteva frunze","sare, piper, mărar",["Înțeapă cartofii și coace-i întregi 50–55 de minute, la 200 °C.","Amestecă tonul scurs cu iaurtul și mărarul.","Taie cartofii, umple-i și servește cu salată."]]
+].map(([id,name,slots,min,ing,pantry,steps])=>({id,name,slots,min,pantry,steps,ing:ing.split(";").map(x=>x.split(":"))}));
+// poze de pe Wikimedia Commons, descarcate la publicare de scripts/poze.mjs: [fisier, autor, licenta]
+const PH={
+omleta:["FoodOmelete.jpg", "Renee Comet", "Domeniu public"],
+ochiuri:["Avocado_toast_at_Voyager_Espresso_%2833134505776%29.jpg", "Bex Walton", "CC BY 2.0"],
+quesadilla:["Cheese_quesadilla.jpg", "Corn cheese", "CC0"],
+terci:["Oatmeal_%281%29.jpg", "Renee Comet", "Domeniu public"],
+overnight:["Child_Care_Recipes_%28Team_Nutiriton%29_%2820230123-FNS-UNK-018%29.jpg", "USDAgov", "Domeniu public"],
+iaurtb:["Granola%2C_yogurt%2C_fruit._%2816696981528%29.jpg", "Arnold Gatilao", "CC BY 2.0"],
+quarkb:["Skimmed_milk_quark_on_spoon.jpg", "SKopp", "CC BY-SA 4.0"],
+shakshuka:["Shakshuka_by_Calliopejen1.jpg", "Calliopejen1", "CC BY-SA 3.0"],
+puiorez:["Chicken_And_Broccoli_%40_Bamboo_Asian_Cuisine.jpg", "Discover Lehigh Valley, PA", "CC BY 2.0"],
+cuscuston:["Moroccan_cuscus%2C_from_Casablanca%2C_September_2018.jpg", "Lmmima", "CC BY-SA 4.0"],
+wrapp:["Smoked_chicken_and_avocado_wrap.jpg", "Takeaway", "CC BY-SA 3.0"],
+pastepui:["Crispy_Chicken_%26_Creamy_Greens_Penne.jpg", "Sannidhishetty", "CC BY-SA 4.0"],
+grecsalata:["Greece_Food_Horiatiki.JPG", "Jpatokal", "CC BY-SA 4.0"],
+linte:["EgFoodLentilSoup.jpg", "Roland Unger", "CC BY-SA 3.0"],
+cartofipui:["Liat_Portal_for_Foodie_Disorder_-_Oven_baked_chicken_with_potatoes%2C_onions%2C_garlic%2C_and_rice.jpg", "HaJunkiyada", "CC BY-SA 4.0"],
+chili:["Bowl_of_chili.jpg", "Carstor", "CC BY-SA 2.5"],
+butter:["Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg", "Yuvraj Singh 97", "CC BY-SA 4.0"],
+aripi:["Buffalo_wings-01.jpg", "Clotee Pridgen Allochuku", "CC BY 2.0"],
+steaks:["Liat_Portal_for_Foodie_Disorder_-_Homemade_Steak_Late_Lunch.jpg", "HaJunkiyada", "CC BY-SA 4.0"],
+ratas:["Duck_breast_and_mashed_potatoes_with_an_orange_and_honey_sauce_-_Massachusetts.jpg", "Daderot", "CC0"],
+burger:["RedDot_Burger.jpg", "Hongreddotbrewhouse", "CC BY-SA 3.0"],
+somons:["Liat_Portal_for_Foodie_Disorder_-_Oven-baked_teriyaki_salmon_with_vegetables.jpg", "HaJunkiyada", "CC BY-SA 4.0"],
+dovlecelv:["Rijst_met_courgette%2C_tomaten_en_gehakt_2025.jpg", "JopkeB", "CC BY-SA 4.0"],
+ciupercio:["Frittata02.jpg", "Fir0002", "GFDL 1.2"],
+clatite:["Oatmeal_pancake_with_fruit.jpg", "Drhnn", "CC BY 4.0"],
+friganele:["FrenchToast.JPG", "Jonathunder", "CC BY-SA 3.0"],
+jumari:["Scrambed_eggs.jpg", "Takeaway", "CC BY-SA 3.0"],
+smoothie:["Kiwi_Smoothie.jpg", "rawpixel.com", "CC0"],
+caprese:["Caprese-1_%28tigher_crop%29.jpg", "Rainer Zenz", "CC BY-SA 3.0"],
+caesar:["Caesar_salad_%282%29.jpg", "Geoff Peters", "CC BY 2.0"],
+supapui:["Chicken_Noodle_Soup.jpg", "Hoyabird8", "CC BY-SA 3.0"],
+minestrone:["Minestrone_soup_%285%29.jpg", "Daniel Ziegener", "CC BY-SA 2.0"],
+chana:["Chana_masala.jpg", "Simon Law", "CC BY-SA 2.0"],
+gulas:["Gulyas080.jpg", "Lily15", "CC BY-SA 3.0"],
+bolognese:["Tagliatelle_al_rag%C3%B9_%28image_modified%29.jpg", "Ivan Vighetto", "CC BY-SA 3.0"],
+ardei:["Quinoa_stuffed_peppers.jpg", "Mark Bonica", "CC BY 2.0"],
+fajita:["Chicken_fajita_platter%2C_Lone_Star_Texas_Grill%2C_Windsor%2C_Ontario%2C_2025-06-14_03.jpg", "Crisco 1492", "CC BY-SA 4.0"],
+souvlaki:["%CE%95%CE%BB%CE%BB%CE%B7%CE%BD%CE%B9%CE%BA%CF%8C_%CE%A3%CE%BF%CF%85%CE%B2%CE%BB%CE%AC%CE%BA%CE%B9_-_panoramio.jpg", "EntaXoyas", "CC BY-SA 3.0"],
+musaca:["MussakasMeMelitsanesKePatates01.JPG", "Robert Kindermann", "CC BY-SA 2.5"],
+mamaliga:["MamaligaBranza.JPG", "Igor.skokan", "Domeniu public"],
+cartofcopt:["BakedPotatoWithButter.jpg", "Renee Comet", "Domeniu public"]
+};
+R.forEach(r=>{const p=PH[r.id];if(p)Object.assign(r,{img:`poze/${r.id}.jpg`,src:"https://commons.wikimedia.org/wiki/File:"+p[0],by:p[1],lic:p[2]})});
+const RM=Object.fromEntries(R.map(r=>[r.id,r]));
+const SL=[["b","Mic dejun"],["c","Caserolă"],["s","Cină"]],DAYS=["Luni","Marți","Miercuri","Joi","Vineri","Sâmbătă","Duminică"],MON=["ian","feb","mar","apr","mai","iun","iul","aug","sep","oct","nov","dec"];
+const TABS=["alege","lista","acasa","retete","mese"];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const monday=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
+const nice=d=>d.getDate()+" "+MON[d.getMonth()];
+const blank=()=>({t:0,week:iso(monday()),picks:{},cart:{},home:{},own:{},plan:{},uses:{},last:{},ai:[],fav:{}});
+const KEY="cos-si-mese-v1";
+let S=blank(),ready=false,tab="alege",more=0,cur=null,undo=null,saving=false,failed=false,tt,filt="toate",busy="",found=null;
+try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.S)S={...blank(),...l.S}}catch{}
+const mirror=()=>{try{localStorage.setItem(KEY,JSON.stringify({S}))}catch{}};
+const copy=o=>JSON.parse(JSON.stringify(o));
+const prod=id=>P[id]||{id,name:S.own[id]||"Produs",de:"",pack:"",e:"🛒"};
+const rec=id=>RM[id]||S.ai.find(r=>r.id===id);
+const owned=id=>!!(S.home[id]||(S.picks[id]&&S.cart[id]));
+const has=id=>!!(S.picks[id]||S.home[id]);
+const missing=r=>r.ing.filter(([id])=>!has(id));
+const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const findProd=n=>{const v=norm(n);return[...Object.values(P),...Object.keys(S.own).map(prod)].find(p=>norm(p.name)===v)};
+let seq=0;
+// Gaseste produsul dupa id sau nume; daca nu exista, il adauga la produsele proprii.
+function resolve(id,name){if(id&&(P[id]||S.own[id]))return id;const m=findProd(name);if(m)return m.id;const n="x"+Date.now().toString(36)+(seq++);S.own[n]=String(name).slice(0,60);return n}
+
+// ---------- sincronizare cu Supabase ----------
+// Cheia e publica: fara codul personal nu se poate citi sau scrie nimic.
+const API="https://xjillntkafnazohofayx.supabase.co/rest/v1/rpc/",PUB="sb_publishable_vgEAIDYYpABLpW9l1HAXng_z3ruvMdM",CK="cos-si-mese-cod";
+let code="",okAt=0,syncedT=0;
+try{code=localStorage.getItem(CK)||""}catch{}
+async function rpc(fn,body){
+  const x=new AbortController(),k=setTimeout(()=>x.abort(),12000);
+  try{const r=await fetch(API+fn,{method:"POST",headers:{apikey:PUB,"Content-Type":"application/json"},body:JSON.stringify(body),signal:x.signal});
+    if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(k)}
+}
+function take(d,force){if(d&&(force||d.t>S.t)){S={...blank(),...copy(d)};undo=null;$("toast").hidden=true;mirror();draw()}}
+// Cea mai noua stare castiga, atat aici cat si in baza de date.
+async function sync(){
+  if(!code||saving)return;saving=true;const t=S.t,c=code;
+  try{
+    let r=await rpc("citeste_stare",{p_cod:c});
+    if(r.ok&&S.t&&S.t>(r.data?.t||0))r=await rpc("scrie_stare",{p_cod:c,p_data:copy(S)});
+    if(c===code){
+      if(!r.ok)forget("Codul nu mai e valabil. Leagă din nou dispozitivul.");
+      else{take(r.data);syncedT=r.data?.t||0;failed=false;okAt=Date.now()}
+    }
+  }catch{failed=true}
+  saving=false;status();if(!failed&&code&&S.t!==syncedT&&S.t!==t)sync();
+}
+function forget(m){code="";okAt=0;failed=false;try{localStorage.removeItem(CK)}catch{}$("serr").textContent=m||""}
+function change(fn,msg,key){
+  if(!ready)return;
+  const before=copy(S);fn();S.t=Math.max(Date.now(),before.t+1);mirror();draw();sync();
+  if(key){const el=document.querySelector(`[data-k="${CSS.escape(key)}"]`);(el?.closest(".row")||el)?.classList.add("pop");navigator.vibrate?.(12)}
+  if(msg){undo=before;$("toast").firstElementChild.textContent=msg;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,7000)}
+  else{undo=null;$("toast").hidden=true}
+}
+function status(){
+  const h=okAt?new Date(okAt).toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"}):"";
+  $("sync").textContent=!code?"Salvat doar pe acest dispozitiv":failed?"Fără legătură, salvat pe telefon":okAt?"Salvat și online":"Se conectează…";
+  $("s-off").hidden=!!code;$("s-on").hidden=!code;
+  $("sinfo").textContent=failed?"Nu pot ajunge la baza de date. Încerc din nou automat.":okAt?"Dispozitivul e legat. Ultima sincronizare: "+h+".":"Se conectează…";
+}
+
+// ---------- bon si retete cu AI ----------
+const ERR={cod:"Leagă întâi telefonul cu codul tău, din Sincronizare.",bonuri:"Ai citit deja 10 bonuri azi. Încearcă mâine sau adaugă produsele de mână.",limita:"Ai folosit cele 30 de seturi de idei din luna asta. Rețetele din listă merg în continuare.",net:"Nu am internet acum. Încearcă din nou când ai semnal.",ai:"Nu a mers de data asta. Încearcă din nou peste un minut."};
+async function ai(body){
+  if(!code)throw"cod";let r;
+  const x=new AbortController(),k=setTimeout(()=>x.abort(),58000);
+  try{r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,cod:code}),signal:x.signal})}catch{throw navigator.onLine?"ai":"net"}finally{clearTimeout(k)}
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw r.status===401?"cod":e.eroare==="limita"?(body.tip==="bon"?"bonuri":"limita"):"ai"}
+  return r.json();
+}
+const show=(id,e)=>{$(id).textContent=e?ERR[e]||ERR.ai:"";$(id).hidden=!e;if(e==="cod")A.sync()};
+async function shrink(f){
+  const u=URL.createObjectURL(f);
+  try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
+    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    return{mime:"image/jpeg",data:c.toDataURL("image/jpeg",.8).split(",")[1]}}finally{URL.revokeObjectURL(u)}
+}
+$("bon").addEventListener("change",async e=>{
+  const fs=[...e.target.files].slice(0,4);e.target.value="";if(!fs.length||busy)return;
+  show("bonerr");busy="bon";working();
+  try{
+    let im;try{im=await Promise.all(fs.map(shrink))}catch{$("bonerr").textContent="Nu pot deschide poza asta. Încearcă o poză JPG sau PNG.";$("bonerr").hidden=false;throw 0}
+    const r=await ai({tip:"bon",imagini:im,catalog:Object.values(P).map(p=>p.id+"|"+p.name+"|"+p.de).join("\n")});
+    if(!r.produse.length){$("bonerr").textContent="Nu am găsit produse în poză. Fă poza de aproape, cu bonul întins și lumină bună.";$("bonerr").hidden=false}
+    else{found=r.produse.map(p=>({...p,on:true}));cur={view:"bon"};openDlg()}
+  }catch(x){if(x)show("bonerr",typeof x==="string"?x:"ai")}
+  busy="";working();
+});
+function working(){
+  $("bont").innerHTML=busy==="bon"?'<span class="load"></span>Citesc bonul…':"Pozează bonul";$("bon").disabled=!!busy;
+  $("g1").innerHTML=busy==="zi"?'<span class="load"></span>Caut idei…':"Idei pentru azi";$("g2").innerHTML=busy==="saptamana"?'<span class="load"></span>Caut idei…':"Idei pentru săptămână";
+  $("g1").disabled=$("g2").disabled=!!busy;
+}
+async function generate(v){
+  const ids=[...new Set([...Object.keys(S.home),...Object.keys(S.picks).filter(owned)])];
+  if(ids.length<3){$("generr").textContent="Adaugă întâi cel puțin trei produse la Acasă: din bon, din listă sau scrise de tine.";$("generr").hidden=false;return}
+  if(busy)return;show("generr");busy=v;working();
+  try{
+    const r=await ai({tip:"retete",perioada:v,produse:ids.map(i=>i+"|"+prod(i).name).join("\n"),evita:S.ai.slice(0,18).map(x=>x.name).join(", ")});
+    const st=Date.now().toString(36);filt="tine";$("rq").value="";
+    change(()=>{
+      const nou=r.retete.map((x,i)=>({id:"ai-"+st+i,name:x.nume,slots:x.masa,min:x.minute,pantry:x.dulap,steps:x.pasi,ing:x.ingrediente.map(g=>[resolve(g.id,g.nume),g.cantitate])}));
+      const keep=new Set([...Object.values(S.plan),...Object.keys(S.fav)]);
+      S.ai=[...nou,...S.ai.filter((x,i)=>keep.has(x.id)||i<18)];
+    });
+  }catch(x){show("generr",typeof x==="string"?x:"ai")}
+  busy="";working();
+}
+
+// ---------- desen ----------
+function draw(){
+  const f=document.activeElement?.dataset?.k;
+  document.querySelectorAll("nav button").forEach(b=>b.dataset.v===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  for(const t of TABS)$("t-"+t).hidden=t!==tab;
+  const ids=Object.keys(S.picks),n=ids.length,c=ids.filter(i=>S.cart[i]).length,m=Object.keys(S.plan).filter(k=>rec(S.plan[k])).length,hm=new Set([...Object.keys(S.home),...ids.filter(owned)]).size;
+  $("title").textContent={alege:"Ce iei săptămâna asta?",lista:n&&c===n?"Ai pus tot în coș":"Lista de cumpărături",acasa:"Ce am acasă",retete:"Rețete",mese:"Mesele săptămânii"}[tab];
+  $("sub").textContent=!ready?"Se încarcă…":{alege:n?(n===1?"1 produs ales":n+" produse alese"):"Atinge produsele pe care le vrei.",lista:n?c+" din "+n+" în coș":"Încă nu e nimic pe listă.",acasa:hm===1?"1 produs":hm+(hm%100>19||(hm&&hm%100===0)?" de produse":" produse"),retete:"Răsfoiește idei sau gătește din ce ai.",mese:m+" din 21 de mese alese"}[tab];
+  const pr=tab==="lista"&&n?c/n:tab==="mese"?m/21:-1;$("ring").hidden=pr<0;$("ring").style.setProperty("--p",pr*100+"%");$("rt").textContent=Math.round(pr*100)+"%";
+  $("n1").hidden=!(n-c);$("n1").textContent=n-c;
+  $("fresh").hidden=!ready||S.week>=iso(monday())||!(n||m);$("cred").hidden=tab!=="retete";
+  ({alege:drawPick,lista:drawList,acasa:drawHome,retete:drawRecs,mese:drawPlan})[tab]();
+  status();if($("dlg").open)drawDlg();
+  if(f)document.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus({preventScroll:true});
+}
+function tile(p){const q=S.picks[p.id];return`<button class="tile" data-a="pick" data-v="${esc(p.id)}" data-k="p-${esc(p.id)}" aria-pressed="${!!q}"><i aria-hidden="true">${p.e}</i><b>${esc(p.name)}</b><span>${esc([p.de,p.pack].filter(Boolean).join(", "))}</span>${q?`<em>${q>1?"× "+q:"✓"}</em>`:S.home[p.id]?"<em>acasă</em>":""}</button>`}
+// doar săptămânile trecute, ca produsele să nu-și schimbe locul când le atingi
+const past=i=>(S.uses[i]||0)-(S.picks[i]?1:0);
+function drawPick(){
+  const q=norm($("q").value),ok=p=>!q||norm(p.name+" "+p.de).includes(q);let h="";
+  if(!q&&!Object.keys(S.picks).length&&Object.keys(S.last).length)h+=`<div class="acts"><button class="alt" data-a="repeat">Ia ce am ales săptămâna trecută</button></div>`;
+  const own=Object.keys(S.own).filter(i=>S.uses[i]||S.picks[i]).map(prod).filter(ok);
+  const g=CATS.map(c=>[c.n,c.items.filter(ok).sort((a,b)=>past(b.id)-past(a.id))]);
+  if(own.length)g.push(["Adăugate de tine",own]);
+  const G=g.filter(x=>x[1].length);
+  $("jump").innerHTML=G.map(([n],i)=>`<button class="chip" data-a="jump" data-v="${i}">${n}</button>`).join("");
+  $("pick").innerHTML=h+(G.map(([n,i],x)=>`<h2 class="cat" id="cat${x}">${n}</h2><div class="grid">${i.map(tile).join("")}</div>`).join("")||"<p>Nu e în catalog. Îl poți adăuga mai jos.</p>");
+}
+function row(p){const q=S.picks[p.id],on=!!S.cart[p.id],i=esc(p.id);return`<div class="row ${on?"on":""}"><button class="tick" role="checkbox" aria-checked="${on}" data-a="cart" data-v="${i}" data-k="c-${i}"><i><svg viewBox="0 0 20 20" fill="none" stroke="#0c2a1c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l5 5 9-12"/></svg></i><span><b>${p.e} ${esc(p.name)}</b><small>${esc([p.de,p.pack].filter(Boolean).join(", "))}</small></span></button><div class="step"><button data-a="less" data-v="${i}" data-k="l-${i}" aria-label="Mai puțin: ${esc(p.name)}">−</button><span>${q}</span><button data-a="plus" data-v="${i}" data-k="m-${i}" aria-label="Mai mult: ${esc(p.name)}">+</button></div></div>`}
+function drawList(){
+  const ids=Object.keys(S.picks),left=ids.filter(i=>!S.cart[i]),done=ids.filter(i=>S.cart[i]);let h="";
+  if(!ids.length)h=`<div class="empty"><h2>Lista e goală</h2><p>Alege întâi produsele pe care le vrei săptămâna asta.</p><button class="main lime" data-a="tab" data-v="alege">Alege produse</button></div>`;
+  else{
+    const g=CATS.map(c=>[c.n,c.items.filter(p=>left.includes(p.id))]);g.push(["Altele",left.filter(i=>!P[i]).map(prod)]);
+    h=g.filter(x=>x[1].length).map(([n,i])=>`<h2 class="cat">${n}</h2><div class="box">${i.map(row).join("")}</div>`).join("");
+    if(!left.length)h=`<div class="empty in"><h2>Gata cumpărăturile</h2><p>Ce ai bifat apare deja la Acasă. Pozează bonul dacă ai luat și altceva sau cere direct idei de mese.</p><div class="acts"><button class="main lime" data-a="tab" data-v="acasa">Pozează bonul</button><button class="main lime" data-a="tab" data-v="retete">Vreau idei</button></div></div>`;
+    if(done.length)h+=`<h2 class="cat">În coș</h2><div class="box">${done.map(prod).map(row).join("")}</div>`;
+  }
+  $("list").innerHTML=h;
+  $("listacts").innerHTML=ids.length?`<button class="alt" data-a="new">Începe o listă nouă</button>`:"";
+}
+function drawHome(){
+  const ids=[...new Set([...Object.keys(S.home),...Object.keys(S.picks).filter(owned)])];
+  const g=CATS.map(c=>[c.n,c.items.filter(p=>ids.includes(p.id))]);g.push(["Altele",ids.filter(i=>!P[i]).map(prod)]);
+  $("home").innerHTML=ids.length?`<div class="acts"><button class="main" data-a="tab" data-v="retete">Fă rețete din astea</button></div>`+g.filter(x=>x[1].length).map(([n,i])=>`<h2 class="cat">${n}</h2><div class="have">${i.map(p=>`<button data-a="unhome" data-v="${esc(p.id)}" data-k="h-${esc(p.id)}" aria-label="${esc(p.name)}, s-a terminat">${p.e} ${esc(p.name)}</button>`).join("")}</div>`).join("")+`<p class="mut" style="margin-top:20px">Atinge un produs când s-a terminat.</p><div class="acts"><button class="alt" data-a="clearhome">Golește tot</button></div>`:`<p class="mut">Încă nu e nimic aici. Produsele bifate în Lista apar singure.</p>`;
+  drawSug();
+}
+function drawSug(){const q=norm($("own4").value);$("sug").innerHTML=q.length<2?"":Object.values(P).filter(p=>!owned(p.id)&&norm(p.name+" "+p.de).includes(q)).slice(0,6).map(p=>`<button class="chip" data-a="addhome" data-v="${p.id}">${p.e} ${esc(p.name)}</button>`).join("")}
+const EM=r=>prod((r.ing.find(([i])=>P[i])||["" ])[0]).e;
+const pic=r=>r.img?`<span class="ph"><img src="${r.img}" alt="" loading="lazy" data-e="${EM(r)}"></span>`:`<span class="ph" aria-hidden="true">${EM(r)}</span>`;
+document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"&&t.dataset.e)t.replaceWith(t.dataset.e)},true);
+const FIL=[["toate","Toate"],["tine","Pentru tine"],["am","Am tot"],["b","Mic dejun"],["c","Caserolă"],["s","Cină"],["fav","Favorite"]];
+function card(r){const all=r.ing.every(([i])=>owned(i)),m=r.ing.filter(([i])=>!owned(i)).length,any=r.ing.some(([i])=>owned(i)),f=!!S.fav[r.id],i=esc(r.id);
+  return`<div class="rc"><button data-a="open" data-v="${i}" data-k="r-${i}">${pic(r)}<span class="tx"><b>${esc(r.name)}</b><small>${r.min} min, ${SL.filter(x=>r.slots.includes(x[0])).map(x=>x[1].toLowerCase()).join(" sau ")}</small></span></button>${all?'<span class="bd">Ai tot</span>':any?`<span class="bd x">${m===1?"lipsește 1":"lipsesc "+m}</span>`:""}<button class="fav" data-a="fav" data-v="${i}" data-k="f-${i}" aria-pressed="${f}" aria-label="Favorită: ${esc(r.name)}"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg></button></div>`}
+function drawRecs(){
+  const n=new Set([...Object.keys(S.home),...Object.keys(S.picks).filter(owned)]).size,q=norm($("rq").value);
+  $("gent").textContent=n?"Inventez rețete din cele "+n+" produse de la Acasă. Durează câteva secunde.":"Pune întâi la Acasă ce ai cumpărat, din bon sau de mână.";
+  $("rf").innerHTML=FIL.map(([v,t])=>`<button class="chip" data-a="filt" data-v="${v}" data-k="t-${v}" aria-pressed="${filt===v}">${t}</button>`).join("");
+  const T={toate:()=>1,tine:r=>r.id.startsWith("ai-"),am:r=>r.ing.every(([i])=>owned(i)),fav:r=>S.fav[r.id]},t=T[filt]||(r=>r.slots.includes(filt));
+  const L=[...S.ai,...R].filter(t).filter(r=>!q||norm(r.name+" "+r.ing.map(([i])=>prod(i).name).join(" ")).includes(q));
+  $("recs").innerHTML=L.length?`<div class="rgrid">${L.map(card).join("")}</div>`:`<p>${q?"Nu am găsit nicio rețetă. Încearcă alt cuvânt.":{tine:"Aici apar rețetele făcute din ce ai acasă. Apasă unul dintre butoanele de sus.",am:"Nu ai încă toate ingredientele pentru o rețetă. Adaugă ce ai la Acasă.",fav:"Atinge inima de pe o rețetă ca s-o păstrezi aici."}[filt]||""}</p>`;
+}
+const wk=()=>{const[y,m,d]=S.week.split("-").map(Number);return DAYS.map((n,i)=>({n,d:new Date(y,m-1,d+i,12)}))};
+function drawPlan(){
+  const today=iso(new Date());
+  $("plan").innerHTML=wk().map((d,i)=>`<div class="day ${iso(d.d)===today?"now":""}"><h2>${d.n}, ${nice(d.d)}</h2>${SL.map(([s,n])=>{const k=i+"-"+s,r=rec(S.plan[k]),m=r?missing(r).length:0;return`<button class="meal ${r?"":"no"}" data-a="slot" data-v="${k}" data-k="s-${k}">${r?pic(r):""}<span class="mt"><small>${n}</small><b>${r?esc(r.name):"Alege o masă"}</b></span><span>${r?(m?(m===1?"lipsește 1":"lipsesc "+m):r.min+" min"):"Variante"}</span></button>`}).join("")}</div>`).join("");
+}
+function ranked(k){const s=k.split("-")[1],n={};Object.values(S.plan).forEach(i=>n[i]=(n[i]||0)+1);
+  return[...S.ai,...R].filter(r=>r.slots.includes(s)).map(r=>({r,v:missing(r).length/r.ing.length+(n[r.id]||0)*.35-(r.id.startsWith("ai-")?.1:0)-(S.fav[r.id]?.1:0)})).sort((a,b)=>a.v-b.v).map(x=>x.r)}
+function drawDlg(){
+  const{k,view,opts}=cur,B=$("dbody");
+  if(view==="bon"){
+    $("dt").textContent="Am găsit pe bon";const n=found.filter(p=>p.on).length;
+    B.innerHTML=`<p style="margin-top:0">Debifează ce e greșit, apoi adaugă restul la Acasă.</p><div class="box">${found.map((p,i)=>`<div class="row"><button class="tick" role="checkbox" aria-checked="${p.on}" data-a="fb" data-v="${i}" data-k="b-${i}"><i style="${p.on?"background:var(--lime);border-color:var(--lime)":""}"><svg viewBox="0 0 20 20" fill="none" stroke="#0c2a1c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" style="${p.on?"stroke-dashoffset:0":""}"><path d="M3 11l5 5 9-12"/></svg></i><span><b>${P[p.id]?P[p.id].e+" "+esc(P[p.id].name):"🛒 "+esc(p.nume)}</b><small>${esc(p.linie)}</small></span></button></div>`).join("")}</div><div class="acts"><button class="main" data-a="keep" ${n?"":"disabled"}>${n===1?"Adaugă 1 produs":"Adaugă "+n+(n>19?" de":"")+" produse"}</button></div>`;return}
+  if(view==="cred"){$("dt").textContent="Autorii pozelor";B.innerHTML=`<p style="margin-top:0">Pozele vin de pe Wikimedia Commons și sunt orientative.</p><ul style="padding-left:20px">${R.filter(r=>r.img).map(r=>`<li>${r.name}: <a style="color:var(--leaf)" href="${r.src}" target="_blank" rel="noopener">${esc(r.by)}, ${r.lic}</a></li>`).join("")}</ul>`;return}
+  const r=rec(view);
+  if(cur.when&&r){
+    $("dt").textContent="Când o gătești?";
+    B.innerHTML=wk().map((d,i)=>`<div class="wday"><b>${d.n}, ${nice(d.d)}</b><div class="acts">${SL.map(([s,n])=>{const o=rec(S.plan[i+"-"+s]);return`<button class="alt" data-a="put" data-v="${i}-${s}" data-k="w-${i}${s}">${n}${o?`<br><span class="mut" style="font-weight:400">acum: ${esc(o.name)}</span>`:""}</button>`}).join("")}</div></div>`).join("");return}
+  if(r){
+    $("dt").textContent=r.name;const on=k&&S.plan[k]===r.id,mi=missing(r);
+    B.innerHTML=`<div class="hero">${pic(r)}</div><p style="margin-top:0">${r.min} minute, o porție</p><h3>Ingrediente</h3><ul class="ing">${r.ing.map(([i,q])=>`<li><span>${prod(i).e} ${esc(prod(i).name)}, ${esc(q)}</span>${has(i)?`<span class="mut">${owned(i)?"ai acasă":"pe listă"}</span>`:`<span class="acts"><button class="main" data-a="add" data-v="${esc(i)}" data-k="a-${esc(i)}">Pe listă</button><button class="alt" data-a="home" data-v="${esc(i)}" data-k="o-${esc(i)}">Am acasă</button></span>`}</li>`).join("")}</ul>${r.pantry?`<p class="mut">Din dulap: ${esc(r.pantry)}.</p>`:""}<h3>Cum se face</h3><ol>${r.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${r.id.startsWith("ai-")?'<p class="mut">Rețetă făcută de AI din produsele tale. Verifică timpii de gătire, mai ales la carne.</p>':""}<div class="acts">${on?`<button class="main" data-a="swap">Alege altceva</button><button class="alt" data-a="drop">Scoate din plan</button>`:k?`<button class="main" data-a="choose" data-v="${esc(r.id)}">Alege masa asta</button><button class="alt" data-a="swap">Înapoi la variante</button>`:`<button class="main" data-a="when">Pune în plan</button>`}${mi.length>1?`<button class="alt" data-a="addall">Pune tot ce lipsește pe listă</button>`:""}</div>`;return}
+  const[d,s]=k.split("-");
+  $("dt").textContent=SL.find(x=>x[0]===s)[1]+", "+DAYS[d].toLowerCase();
+  B.innerHTML=opts.slice(0,more).map(rec).filter(Boolean).map(r=>{const m=missing(r),i=esc(r.id);return`<div class="opt">${pic(r)}<div><h3>${esc(r.name)}</h3><p class="mut">${r.min} minute. ${m.length?"Mai trebuie: "+m.map(([i])=>esc(prod(i).name.toLowerCase())).join(", "):"Ai toate ingredientele"}</p><div class="acts"><button class="main" data-a="choose" data-v="${i}" data-k="x-${i}">Alege</button><button class="alt" data-a="view" data-v="${i}" data-k="v-${i}">Rețeta</button></div></div></div>`}).join("")+(more<opts.length?`<button class="alt" style="width:100%" data-a="more">Arată alte variante</button>`:"");
+}
+const top0=()=>{$("dlg").scrollTop=0};
+function openDlg(){drawDlg();if(!$("dlg").open)$("dlg").showModal();top0()}
+function pickNew(id){S.picks[id]=1;S.uses[id]=(S.uses[id]||0)+1;delete S.cart[id]}
+function unpick(id){delete S.picks[id];delete S.cart[id];if(S.uses[id])S.uses[id]--}
+const go=v=>{tab=v;$("toast").hidden=true;draw();$("t-"+v).classList.remove("in");void $("t-"+v).offsetWidth;$("t-"+v).classList.add("in");scrollTo(0,0)};
+const A={
+  tab(v){go(v)},
+  jump(v){$("cat"+v)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})},
+  pick(v){change(()=>S.picks[v]?unpick(v):pickNew(v),S.picks[v]&&(S.picks[v]>1||S.cart[v])?prod(v).name+": scos de pe listă":"","p-"+v)},
+  cart(v){change(()=>S.cart[v]?delete S.cart[v]:S.cart[v]=true,S.cart[v]?"":prod(v).name+": în coș","c-"+v)},
+  plus(v){change(()=>S.picks[v]++,"","m-"+v)},
+  less(v){S.picks[v]>1?change(()=>S.picks[v]--,"","l-"+v):change(()=>unpick(v),prod(v).name+": scos de pe listă")},
+  unhome(v){change(()=>{delete S.home[v];if(S.cart[v])unpick(v)},prod(v).name+": nu mai e acasă")},
+  clearhome(){change(()=>{S.home={};Object.keys(S.cart).forEach(unpick)},"Am golit lista de acasă")},
+  addhome(v){$("own4").value="";change(()=>S.home[v]=true,"","h-"+v)},
+  home(v){change(()=>S.home[v]=true)},add(v){change(()=>pickNew(v))},
+  addall(){change(()=>missing(rec(cur.view)).forEach(([i])=>pickNew(i)))},
+  repeat(){change(()=>Object.entries(S.last).forEach(([i,q])=>{pickNew(i);S.picks[i]=q}),"Am pus produsele de săptămâna trecută")},
+  new(){tab="alege";change(()=>{if(Object.keys(S.picks).length)S.last=S.picks;Object.keys(S.cart).forEach(i=>S.home[i]=true);S.picks={};S.cart={};S.plan={};S.week=iso(monday())},"Listă nouă. Ce ai cumpărat a rămas la Acasă");scrollTo(0,0)},
+  undo(){if(undo){const u=undo;change(()=>S=u)}},
+  gen:generate,
+  filt(v){filt=v;draw()},
+  fav(v){change(()=>S.fav[v]?delete S.fav[v]:S.fav[v]=true,"","f-"+v)},
+  open(v){if(!ready)return;cur={k:null,view:v};openDlg()},
+  credits(){cur={view:"cred"};openDlg()},
+  when(){cur.when=true;drawDlg();top0()},
+  put(v){const id=cur.view;$("dlg").close();change(()=>S.plan[v]=id,rec(id).name+": pusă "+DAYS[v[0]].toLowerCase())},
+  fb(v){found[v].on=!found[v].on;const y=$("dlg").scrollTop;drawDlg();$("dlg").scrollTop=y;document.querySelector(`[data-k="b-${v}"]`).focus({preventScroll:true})},
+  keep(){const L=found.filter(p=>p.on);$("dlg").close();change(()=>L.forEach(p=>{const id=resolve(p.id,p.nume);S.home[id]=true;if(S.picks[id])S.cart[id]=true}),L.length===1?"Am adăugat 1 produs":"Am adăugat "+L.length+(L.length>19?" de":"")+" produse")},
+  slot(v){if(!ready)return;more=4;cur={k:v,view:rec(S.plan[v])?S.plan[v]:null,opts:ranked(v).map(r=>r.id)};openDlg()},
+  view(v){cur.view=v;drawDlg();top0()},
+  swap(){cur.view=null;more=4;cur.opts=ranked(cur.k).map(r=>r.id).filter(i=>i!==S.plan[cur.k]);drawDlg();top0()},
+  more(){more+=4;drawDlg()},
+  choose(v){const k=cur.k;$("dlg").close();change(()=>S.plan[k]=v,"","s-"+k)},
+  drop(){const k=cur.k;$("dlg").close();change(()=>delete S.plan[k],"Masa a fost scoasă")},
+  close(){$("dlg").close()},
+  sync(){status();if(!$("sd").open)$("sd").showModal()},syncclose(){$("sd").close()},syncnow(){sync()},
+  unlink(){forget();status()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)A[b.dataset.a](b.dataset.v);else if(e.target.tagName==="DIALOG")e.target.close()});
+$("q").addEventListener("input",drawPick);$("rq").addEventListener("input",drawRecs);$("own4").addEventListener("input",drawSug);
+for(const[f,i]of[["f1","own1"],["f2","own2"]])$(f).addEventListener("submit",e=>{e.preventDefault();const v=$(i).value.trim();if(!v||!ready)return;
+  $(i).value="";change(()=>{const id=resolve("",v);if(!S.picks[id])pickNew(id)})});
+$("f4").addEventListener("submit",e=>{e.preventDefault();const L=$("own4").value.split(",").map(x=>x.trim()).filter(Boolean);if(!L.length||!ready)return;
+  $("own4").value="";change(()=>L.forEach(v=>S.home[resolve("",v)]=true))});
+$("f3").addEventListener("submit",async e=>{
+  e.preventDefault();const v=$("cod").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(!v||$("codb").disabled)return;
+  $("codb").disabled=true;$("serr").textContent="Verific codul…";
+  try{
+    const r=await rpc("citeste_stare",{p_cod:v});
+    if(!r.ok)$("serr").textContent="Codul nu e corect. Verifică-l și încearcă din nou.";
+    else{code=v;try{localStorage.setItem(CK,v)}catch{}$("cod").value="";$("serr").textContent="";if(r.data)take(r.data,true);show("bonerr");show("generr");await sync()}
+  }catch{$("serr").textContent="Nu pot ajunge la baza de date. Verifică internetul și încearcă din nou."}
+  $("codb").disabled=false;
+});
+addEventListener("online",sync);
+setInterval(()=>{if(!document.hidden)sync()},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();sync()}});
+ready=true;draw();sync();
+navigator.serviceWorker?.register("sw.js").catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+}
+</script>
+</body></html>
