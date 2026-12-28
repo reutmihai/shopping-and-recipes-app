@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 
 const MODEL = "claude-haiku-5-5"; // citeste bonul; cel mai ieftin model cu vedere din AI Gateway
 const MODEL_RETETE = "gemini-3.8-flash"; // retete mai bune, tot la cost mic
@@ -115,7 +115,7 @@ Reguli:
   const m = await new GoogleGenAI({}).models.generateContent({
     model: MODEL_RETETE,
     contents: cerere,
-    config: { responseMimeType: "application/json", responseJsonSchema: schema, maxOutputTokens: 6000, httpOptions: { timeout: 50_000 } },
+    config: { responseMimeType: "application/json", responseJsonSchema: schema, maxOutputTokens: 7000, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
   });
   console.log("retete", masa, JSON.stringify(m.usageMetadata ?? {}));
   const out = JSON.parse(m.text ?? "");
